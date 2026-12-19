@@ -1,6 +1,6 @@
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { apiRequest, apiRequestAllItems, toRfc3339 } from '../transport';
+import { apiRequest, apiRequestAllItems, encodePathPart, toRfc3339 } from '../transport';
 
 const csv = (s: string): string[] =>
 	s
@@ -62,24 +62,26 @@ export async function execute(
 	const postId = this.getNodeParameter('postId', i) as string;
 	switch (operation) {
 		case 'get':
-			return wrap(await apiRequest.call(this, 'GET', `/posts/${postId}`));
+			return wrap(await apiRequest.call(this, 'GET', `/posts/${encodePathPart(postId)}`));
 		case 'getMetrics':
-			return wrap(await apiRequest.call(this, 'GET', `/posts/${postId}/metrics`));
+			return wrap(await apiRequest.call(this, 'GET', `/posts/${encodePathPart(postId)}/metrics`));
 		case 'delete':
-			return wrap(await apiRequest.call(this, 'DELETE', `/posts/${postId}`));
+			return wrap(await apiRequest.call(this, 'DELETE', `/posts/${encodePathPart(postId)}`));
 		case 'publish':
-			return wrap(await apiRequest.call(this, 'POST', `/posts/${postId}/publish`));
+			return wrap(await apiRequest.call(this, 'POST', `/posts/${encodePathPart(postId)}/publish`));
 		case 'retry':
-			return wrap(await apiRequest.call(this, 'POST', `/posts/${postId}/retry`));
+			return wrap(await apiRequest.call(this, 'POST', `/posts/${encodePathPart(postId)}/retry`));
 		case 'unpublish': {
 			const account_id = this.getNodeParameter('account_id', i) as string;
 			const body: IDataObject = account_id ? { account_id } : {};
-			return wrap(await apiRequest.call(this, 'POST', `/posts/${postId}/unpublish`, body));
+			return wrap(
+				await apiRequest.call(this, 'POST', `/posts/${encodePathPart(postId)}/unpublish`, body),
+			);
 		}
 		case 'update': {
 			const fields = { ...(this.getNodeParameter('updateFields', i) as IDataObject) };
 			if (fields.scheduled_at) fields.scheduled_at = toRfc3339(fields.scheduled_at);
-			return wrap(await apiRequest.call(this, 'PATCH', `/posts/${postId}`, fields));
+			return wrap(await apiRequest.call(this, 'PATCH', `/posts/${encodePathPart(postId)}`, fields));
 		}
 		default:
 			throw new NodeOperationError(this.getNode(), `Unknown post operation: ${operation}`);

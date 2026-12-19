@@ -135,6 +135,10 @@ The **SocialAPI Trigger** node starts a workflow when a SocialAPI event fires (e
 
 When a workflow using the trigger node is activated, it registers a webhook with SocialAPI automatically. When you deactivate the workflow, the webhook is removed.
 
+The trigger checks the signature and the send time of each event. It refuses an event whose send time is more than 5 minutes from your server's clock, so keep the clock of a self-hosted n8n server in sync.
+
+SocialAPI returns the signing secret once, when the trigger registers its webhook. A trigger without a stored secret answers `401` and starts no workflow. To register a new webhook with a new secret, deactivate the workflow and activate it again.
+
 ## Example workflows
 
 ### 1. Publish a scheduled post to Instagram and LinkedIn
@@ -177,6 +181,15 @@ This workflow uploads a video file (any size) to SocialAPI storage and then crea
 6. Under **Additional Fields**, set **Media IDs** to `{{ $json.media_id }}` (the ID returned by the Upload step).
 7. Set **Publish Now** to `true` to publish immediately, or set **Schedule At** to schedule it.
 8. Execute the workflow. The video is uploaded and the post is created with it attached.
+
+## Version history
+
+### 0.2.2
+
+- The trigger checks the current SocialAPI signature, which covers the time the event was sent. It accepts the older signature only when the request does not carry the current one.
+- Active workflows keep running after the update. The exception is a trigger without a stored signing secret: it answers `401` and starts no workflow until you activate the workflow again or restart n8n, which registers a new webhook.
+- The SocialAPI node encodes IDs before it puts them in a request path. Enter each ID exactly as SocialAPI returns it. If your workflow encodes IDs itself, remove that step.
+- If an ID is missing, or is only `.` or `..`, the node stops with an error that says so and does not send the request.
 
 ## License
 

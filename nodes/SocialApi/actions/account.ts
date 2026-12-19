@@ -1,6 +1,6 @@
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { apiRequest } from '../transport';
+import { apiRequest, encodePathPart } from '../transport';
 
 export async function execute(
 	this: IExecuteFunctions,
@@ -22,12 +22,12 @@ export async function execute(
 		}
 		case 'listPages': {
 			const id = this.getNodeParameter('accountId', i) as string;
-			const res = await apiRequest.call(this, 'GET', `/accounts/${id}/pages`);
+			const res = await apiRequest.call(this, 'GET', `/accounts/${encodePathPart(id)}/pages`);
 			return wrap(res.data ?? res);
 		}
 		case 'getLimits': {
 			const id = this.getNodeParameter('accountId', i) as string;
-			return wrap(await apiRequest.call(this, 'GET', `/accounts/${id}/limits`));
+			return wrap(await apiRequest.call(this, 'GET', `/accounts/${encodePathPart(id)}/limits`));
 		}
 		case 'connect': {
 			const platform = this.getNodeParameter('platform', i) as string;
@@ -43,7 +43,7 @@ export async function execute(
 		}
 		case 'disconnect': {
 			const id = this.getNodeParameter('accountId', i) as string;
-			return wrap(await apiRequest.call(this, 'DELETE', `/accounts/${id}`));
+			return wrap(await apiRequest.call(this, 'DELETE', `/accounts/${encodePathPart(id)}`));
 		}
 		default:
 			throw new NodeOperationError(this.getNode(), `Unknown account operation: ${operation}`);

@@ -1,6 +1,6 @@
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { apiRequest, apiRequestAllItems, toRfc3339 } from '../transport';
+import { apiRequest, apiRequestAllItems, encodePathPart, toRfc3339 } from '../transport';
 
 export async function execute(
 	this: IExecuteFunctions,
@@ -26,16 +26,19 @@ export async function execute(
 	}
 
 	const postId = this.getNodeParameter('postId', i) as string;
-	if (operation === 'getAll') return list(`/inbox/comments/${postId}`, { account_id });
+	if (operation === 'getAll')
+		return list(`/inbox/comments/${encodePathPart(postId)}`, { account_id });
 	if (operation === 'reply') {
 		const body: IDataObject = { account_id, text: this.getNodeParameter('text', i) };
 		const parent = this.getNodeParameter('replyToCommentId', i) as string;
 		if (parent) body.comment_id = parent;
-		return wrap(await apiRequest.call(this, 'POST', `/inbox/comments/${postId}`, body));
+		return wrap(
+			await apiRequest.call(this, 'POST', `/inbox/comments/${encodePathPart(postId)}`, body),
+		);
 	}
 
 	const commentId = this.getNodeParameter('commentId', i) as string;
-	const path = `/inbox/comments/${postId}/${commentId}`;
+	const path = `/inbox/comments/${encodePathPart(postId)}/${encodePathPart(commentId)}`;
 	switch (operation) {
 		case 'getReplies':
 			return list(`${path}/replies`, { account_id });

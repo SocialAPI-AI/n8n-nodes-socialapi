@@ -32,6 +32,18 @@ export const toRfc3339 = (v: unknown): string | undefined => {
 	return isNaN(d.getTime()) ? (v as string) : d.toISOString();
 };
 
+/**
+ * Encode an id as one part of a request path. `:` and `,` are legal there and
+ * stay raw, because the API expects LinkedIn URNs unencoded.
+ */
+export function encodePathPart(value: unknown): string {
+	const id = String(value ?? '');
+	if (!id.trim()) throw new Error('An ID is missing or empty');
+	// encodeURIComponent keeps dots, and URL parsing would then drop the part.
+	if (id === '.' || id === '..') throw new Error(`The ID "${id}" is not valid`);
+	return encodeURIComponent(id).replace(/%3A/g, ':').replace(/%2C/g, ',');
+}
+
 /** Make an authenticated request to SocialAPI. */
 export async function apiRequest(
 	this: IExecuteFunctions | ILoadOptionsFunctions,

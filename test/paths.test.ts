@@ -1,5 +1,5 @@
 import type { IExecuteFunctions, INodePropertyOptions } from 'n8n-workflow';
-import { NodeApiError } from 'n8n-workflow';
+import { NodeOperationError } from 'n8n-workflow';
 import { SocialApi } from '../nodes/SocialApi/SocialApi.node';
 import { encodePathPart } from '../nodes/SocialApi/transport';
 
@@ -121,7 +121,7 @@ describe('ids in request paths', () => {
 			['', 'An ID is missing or empty'],
 		]) {
 			const err = await run(resource, operation, id).catch((e) => e);
-			expect(err).toBeInstanceOf(NodeApiError);
+			expect(err).toBeInstanceOf(NodeOperationError);
 			expect(err.message).toBe(message);
 			expect(err.context.itemIndex).toBe(0);
 		}

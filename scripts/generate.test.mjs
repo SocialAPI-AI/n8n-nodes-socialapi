@@ -282,12 +282,41 @@ describe('fields', () => {
 		assert.equal(f.parts.hint, 'Example: [{"name":"wheel"}]');
 	});
 
+	it('starts a number at a value the API takes, or says that the user has to set one', async () => {
+		const { of } = await thing(({ spec }) => {
+			const { properties } =
+				spec.paths['/things'].post.requestBody.content['application/json'].schema;
+			properties.height = { type: 'integer', default: 7, minimum: 1 };
+			properties.since = { type: 'integer', description: 'Unix timestamp' };
+		});
+		const f = of('createThing');
+		assert.equal(f.weight.default, 1);
+		assert.equal(f.height.default, 7);
+		assert.equal(f.since.default, 0);
+		assert.equal(
+			f.since.description,
+			'Unix timestamp. Set a value, because the field starts at 0.',
+		);
+	});
+
 	it('takes descriptions from the spec in the form n8n wants', async () => {
 		const { of } = await thing();
 		const f = of('createThing');
 		assert.equal(f.title.description, "The thing's title");
 		assert.equal(f.weight.description, 'Weight in kg. Defaults to 1.');
 		assert.equal(f.is_new.description, 'Whether to mark it as new');
+	});
+
+	it('shows an example as a placeholder, and in a hint only when it is short enough for n8n', async () => {
+		const { of } = await thing(({ spec }) => {
+			const { properties } =
+				spec.paths['/things'].post.requestBody.content['application/json'].schema;
+			properties.title.example = 'Blue wheel';
+			properties.parts.example = [{ name: 'w'.repeat(110) }];
+		});
+		const f = of('createThing');
+		assert.equal(f.title.placeholder, 'e.g. Blue wheel');
+		assert.equal('hint' in f.parts, false);
 	});
 
 	it('leaves a missing or unusable description out', async () => {
@@ -301,13 +330,19 @@ describe('fields', () => {
 		const { of } = await thing(({ overrides }) => {
 			overrides.fields.sold_at = { label: 'Sale Date', description: 'Day of the sale' };
 			overrides.operations.createThing = {
-				fields: { secret_note: { description: 'Text that only you see' } },
+				fields: {
+					secret_note: { description: 'Text that only you see' },
+					weight: { default: 5 },
+					color: { default: 'blue' },
+				},
 			};
 		});
 		const f = of('createThing');
 		assert.equal(f.sold_at.displayName, 'Sale Date');
 		assert.equal(f.sold_at.description, 'Day of the sale');
 		assert.equal(f.secret_note.description, 'Text that only you see');
+		assert.equal(f.weight.default, 5);
+		assert.equal(f.color.default, 'blue');
 	});
 
 	it('gives a cursor list Return All and Limit instead of the paging inputs', async () => {

@@ -3,36 +3,36 @@ import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 
 export const operations: INodePropertyOptions[] = [
 	{
-		name: 'Get Account Analytics History',
+		name: 'Get Account History',
 		value: 'getAccountAnalytics',
-		action: 'Get account analytics history',
+		action: 'Get the analytics history of an account',
 		description:
 			'Get the daily history of an account: followers, platform insights, audience demographics and inbox activity',
 	},
 	{
-		name: 'Get Analytics Overview',
-		value: 'getAnalyticsOverview',
-		action: 'Get analytics overview',
-		description:
-			'Get totals for the posts published in a period, compared with the period before, with breakdowns, top posts and best hours',
-	},
-	{
 		name: 'Get Best Times to Post',
 		value: 'getAccountBestTimes',
-		action: 'Get best times to post',
+		action: 'Get the best times to post',
 		description:
 			'See on which weekdays and hours the posts of an account did best over the last 90 days, or less if your plan keeps less. It needs at least 10 posts.',
 	},
 	{
-		name: 'Get Brand Analytics History',
+		name: 'Get Brand History',
 		value: 'getBrandAnalytics',
-		action: 'Get brand analytics history',
+		action: 'Get the analytics history of a brand',
 		description: 'Get the daily history of a brand, added up over its accounts and pages',
 	},
 	{
-		name: 'Get Post Analytics History',
+		name: 'Get Overview',
+		value: 'getAnalyticsOverview',
+		action: 'Get an analytics overview',
+		description:
+			'Get totals for the posts published in a period, compared with the period before, with breakdowns, top posts and best hours',
+	},
+	{
+		name: 'Get Post History',
 		value: 'getPostAnalytics',
-		action: 'Get post analytics history',
+		action: 'Get the analytics history of a post',
 		description:
 			'Get the daily history of a published post, to see how its figures grew. For the current figures, use Post &gt; Get Metrics.',
 	},
@@ -46,7 +46,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['analytics'], operation: ['getAccountAnalytics'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -57,28 +57,20 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['analytics'], operation: ['getAccountAnalytics'] } },
 		options: [
 			{
-				displayName: 'Dimension',
+				displayName: 'Breakdown Value',
 				name: 'dimension',
 				type: 'string',
 				default: '',
 				description:
-					'Only this part of a breakdown, such as FR for an audience country. Metrics without a breakdown are then left out.',
+					'Only this value of a breakdown, such as FR for an audience country. Metrics without a breakdown are then left out.',
 			},
 			{
 				displayName: 'From',
 				name: 'from',
 				type: 'string',
 				default: '',
-				placeholder: '2026-08-23',
+				placeholder: 'e.g. 2026-08-23',
 				description: 'First day, as YYYY-MM-DD. Defaults to 29 days before the last day.',
-			},
-			{
-				displayName: 'Metric',
-				name: 'metric',
-				type: 'string',
-				typeOptions: { multipleValues: true },
-				default: [],
-				description: 'Metric names, one per entry. They are added to the ones in Metrics.',
 			},
 			{
 				displayName: 'Metrics',
@@ -99,7 +91,7 @@ export const fields: INodeProperties[] = [
 				name: 'to',
 				type: 'string',
 				default: '',
-				placeholder: '2026-09-21',
+				placeholder: 'e.g. 2026-09-21',
 				description: 'Last day, as YYYY-MM-DD. Defaults to today (UTC).',
 			},
 		],
@@ -111,7 +103,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['analytics'], operation: ['getAccountBestTimes'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -126,7 +118,7 @@ export const fields: INodeProperties[] = [
 				name: 'tz',
 				type: 'string',
 				default: '',
-				placeholder: 'Europe/Paris',
+				placeholder: 'e.g. Europe/Paris',
 				description: 'IANA timezone of the days and hours, such as Europe/Paris. Defaults to UTC.',
 			},
 		],
@@ -158,7 +150,7 @@ export const fields: INodeProperties[] = [
 				name: 'from',
 				type: 'string',
 				default: '',
-				placeholder: '2026-10-07',
+				placeholder: 'e.g. 2026-10-07',
 				description: 'First day, as YYYY-MM-DD. Defaults to 29 days before the last day.',
 			},
 			{
@@ -166,7 +158,7 @@ export const fields: INodeProperties[] = [
 				name: 'platform',
 				type: 'string',
 				default: '',
-				placeholder: 'instagram',
+				placeholder: 'e.g. instagram',
 				description: 'Only this platform',
 			},
 			{
@@ -182,7 +174,7 @@ export const fields: INodeProperties[] = [
 				name: 'tz',
 				type: 'string',
 				default: '',
-				placeholder: 'Europe/Paris',
+				placeholder: 'e.g. Europe/Paris',
 				description: 'IANA timezone of the days and hours, such as Europe/Paris. Defaults to UTC.',
 			},
 			{
@@ -190,7 +182,7 @@ export const fields: INodeProperties[] = [
 				name: 'to',
 				type: 'string',
 				default: '',
-				placeholder: '2026-11-05',
+				placeholder: 'e.g. 2026-11-05',
 				description: 'Last day, as YYYY-MM-DD. Defaults to today.',
 			},
 		],
@@ -202,6 +194,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['analytics'], operation: ['getBrandAnalytics'] } },
 		default: '',
+		description: 'ID of the brand, from Brand &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -212,28 +205,20 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['analytics'], operation: ['getBrandAnalytics'] } },
 		options: [
 			{
-				displayName: 'Dimension',
+				displayName: 'Breakdown Value',
 				name: 'dimension',
 				type: 'string',
 				default: '',
 				description:
-					'Only this part of a breakdown, such as FR for an audience country. Metrics without a breakdown are then left out.',
+					'Only this value of a breakdown, such as FR for an audience country. Metrics without a breakdown are then left out.',
 			},
 			{
 				displayName: 'From',
 				name: 'from',
 				type: 'string',
 				default: '',
-				placeholder: '2026-08-23',
+				placeholder: 'e.g. 2026-08-23',
 				description: 'First day, as YYYY-MM-DD. Defaults to 29 days before the last day.',
-			},
-			{
-				displayName: 'Metric',
-				name: 'metric',
-				type: 'string',
-				typeOptions: { multipleValues: true },
-				default: [],
-				description: 'Metric names, one per entry. They are added to the ones in Metrics.',
 			},
 			{
 				displayName: 'Metrics',
@@ -247,7 +232,7 @@ export const fields: INodeProperties[] = [
 				name: 'to',
 				type: 'string',
 				default: '',
-				placeholder: '2026-09-21',
+				placeholder: 'e.g. 2026-09-21',
 				description: 'Last day, as YYYY-MM-DD. Defaults to today (UTC).',
 			},
 		],
@@ -270,28 +255,20 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['analytics'], operation: ['getPostAnalytics'] } },
 		options: [
 			{
-				displayName: 'Dimension',
+				displayName: 'Breakdown Value',
 				name: 'dimension',
 				type: 'string',
 				default: '',
 				description:
-					'Only this part of a breakdown, such as FR for an audience country. Metrics without a breakdown are then left out.',
+					'Only this value of a breakdown, such as FR for an audience country. Metrics without a breakdown are then left out.',
 			},
 			{
 				displayName: 'From',
 				name: 'from',
 				type: 'string',
 				default: '',
-				placeholder: '2026-08-23',
+				placeholder: 'e.g. 2026-08-23',
 				description: 'First day, as YYYY-MM-DD. Defaults to 29 days before the last day.',
-			},
-			{
-				displayName: 'Metric',
-				name: 'metric',
-				type: 'string',
-				typeOptions: { multipleValues: true },
-				default: [],
-				description: 'Metric names, one per entry. They are added to the ones in Metrics.',
 			},
 			{
 				displayName: 'Metrics',
@@ -305,7 +282,7 @@ export const fields: INodeProperties[] = [
 				name: 'to',
 				type: 'string',
 				default: '',
-				placeholder: '2026-09-21',
+				placeholder: 'e.g. 2026-09-21',
 				description: 'Last day, as YYYY-MM-DD. Defaults to today (UTC).',
 			},
 		],

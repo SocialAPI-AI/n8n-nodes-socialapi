@@ -11,7 +11,9 @@ import {
 } from './text.mjs';
 
 const LONG_TEXT = ['text', 'description'];
-const MAX_EXAMPLE = 400;
+/** n8n's own check of community packages warns about a longer hint. */
+const MAX_HINT = 120;
+const hintOf = (text) => `Example: ${text}`;
 const compare = (a, b) => a.localeCompare(b, 'en');
 
 /** The operation in the list of its resource. */
@@ -41,7 +43,7 @@ function example(schema, flat) {
 	const all = [false, true].map((onlyRequired) =>
 		JSON.stringify(exampleOf(schema, flat, onlyRequired)),
 	);
-	return all.find((text) => text && text !== '{}' && text.length <= MAX_EXAMPLE);
+	return all.find((text) => text && text !== '{}' && hintOf(text).length <= MAX_HINT);
 }
 
 /** One input field, without the operation it belongs to. */
@@ -65,12 +67,12 @@ function field(f, op, overrides, flat) {
 	const base = { displayName, name: f.name };
 	const placeholder =
 		typeof schema.example === 'string' && !/\b(?:id|url|json)\b/i.test(schema.example)
-			? schema.example
+			? `e.g. ${schema.example}`
 			: undefined;
 	switch (kind) {
 		case 'options': {
 			const options = choices(schema.enum, overrides);
-			const preset = [schema.default, schema.example, schema.enum[0]].find((v) =>
+			const preset = [own.default, schema.default, schema.example, schema.enum[0]].find((v) =>
 				schema.enum.includes(v),
 			);
 			return { ...base, type: 'options', options, default: preset, description };
@@ -93,7 +95,7 @@ function field(f, op, overrides, flat) {
 			};
 		case 'json': {
 			const shown = own.example ?? shared.example ?? example(schema, flat);
-			const hint = shown && `Example: ${typeof shown === 'string' ? shown : JSON.stringify(shown)}`;
+			const hint = shown && hintOf(typeof shown === 'string' ? shown : JSON.stringify(shown));
 			return { ...base, type: 'json', default: '', description, hint };
 		}
 		case 'file':
@@ -110,12 +112,18 @@ function field(f, op, overrides, flat) {
 			if (f.name === 'limit') return LIMIT;
 			const { minimum: minValue, maximum: maxValue } = schema;
 			const hasRange = minValue !== undefined || maxValue !== undefined;
+			const start = own.default ?? schema.default ?? minValue ?? schema.example;
+			// n8n starts a number at 0, which the API can refuse or read as a real value.
+			const unset = [
+				description?.replace(/\.?$/, '.'),
+				'Set a value, because the field starts at 0.',
+			];
 			return {
 				...base,
 				type: 'number',
 				typeOptions: hasRange ? { minValue, maxValue } : undefined,
-				default: schema.default ?? schema.example ?? 0,
-				description,
+				default: start ?? 0,
+				description: start === undefined ? unset.filter(Boolean).join(' ') : description,
 			};
 		}
 		case 'boolean':

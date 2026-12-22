@@ -19,7 +19,7 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'Get Account Summary',
 		value: 'getInstagramAccountSummary',
-		action: 'Get Instagram account insights summary',
+		action: 'Get an Instagram account summary',
 		description:
 			'Get the profile counts of an account and its totals for the last 30 days: reach, views, interactions, engaged accounts and net new followers',
 	},
@@ -52,7 +52,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['instagram'], operation: ['acceptInstagramCollab'] } },
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
 		description: 'The invited account, not the one that published the post',
 	},
 	{
@@ -62,7 +62,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['instagram'], operation: ['acceptInstagramCollab'] } },
 		default: '',
-		placeholder: '17895695668004550',
+		placeholder: 'e.g. 17895695668004550',
 		description: 'Instagram media ID of the post',
 	},
 	{
@@ -72,7 +72,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['instagram'], operation: ['declineInstagramCollab'] } },
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
 		description: 'The invited account, not the one that published the post',
 	},
 	{
@@ -82,7 +82,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['instagram'], operation: ['declineInstagramCollab'] } },
 		default: '',
-		placeholder: '17895695668004550',
+		placeholder: 'e.g. 17895695668004550',
 		description: 'Instagram media ID of the post',
 	},
 	{
@@ -94,8 +94,8 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['instagram'], operation: ['getInstagramAccountSummary'] },
 		},
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -106,8 +106,8 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['instagram'], operation: ['getInstagramParticipantProfile'] },
 		},
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Participant ID',
@@ -118,8 +118,8 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['instagram'], operation: ['getInstagramParticipantProfile'] },
 		},
 		default: '',
-		placeholder: '2287522528728101',
-		description: 'Instagram ID of the person, from the conversation',
+		placeholder: 'e.g. 2287522528728101',
+		description: 'Instagram ID of the person: the participant_id from Conversation &gt; Get',
 	},
 	{
 		displayName: 'Account ID',
@@ -130,7 +130,7 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['instagram'], operation: ['listInstagramCollaborators'] },
 		},
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
 		description: 'The account that published the post',
 	},
 	{
@@ -142,7 +142,7 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['instagram'], operation: ['listInstagramCollaborators'] },
 		},
 		default: '',
-		placeholder: '17895695668004550',
+		placeholder: 'e.g. 17895695668004550',
 		description: 'Instagram media ID of the post',
 	},
 	{
@@ -152,8 +152,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['instagram'], operation: ['listInstagramStories'] } },
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Return All',

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Commits the generated files to master and, when publishing is on, tags the new
-# version and starts the release workflow on that tag.
+# Commits the generated files that changed to master. When publishing is on and there
+# is a version to release, also tags that version, whether or not a file changed, and
+# starts the release workflow on the tag.
 #
 # Environment: VERSION (empty: nothing to release), PUBLISH (`true` to release),
 # GH_TOKEN (for gh), DRY_RUN (`1` prints the commands and runs none of them).
+# The release notes compare with the previous version tag, so the tags must be fetched.
 set -euo pipefail
 
 version=${VERSION:-}
@@ -38,30 +40,41 @@ if [[ -n $version && ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 fi
 
 changes=$(git status --porcelain -- "${files[@]}")
-if [[ -z $changes ]]; then
-	echo 'Nothing changed in the generated files.'
-	exit 0
-fi
 
 if [[ ${PUBLISH:-} != true || -z $version ]]; then
-	run git add -A -- "${files[@]}"
-	run git commit --quiet -m 'chore: update from the API spec'
-	run git push origin HEAD:refs/heads/master
+	if [[ -n $changes ]]; then
+		run git add -A -- "${files[@]}"
+		run git commit --quiet -m 'chore: update from the API spec'
+		run git push origin HEAD:refs/heads/master
+	else
+		echo 'Nothing changed in the generated files.'
+	fi
+	if [[ -n $version ]]; then
+		echo "Version $version is ready to release, but PUBLISH is off."
+	else
+		echo 'Nothing to release.'
+	fi
 	exit 0
 fi
 
 tag=v$version
-added=$(LC_ALL=C comm -13 <(git show HEAD:README.md | operations) <(operations <README.md))
+previous=$(git for-each-ref --count=1 --sort=-version:refname --format='%(refname)' 'refs/tags/v[0-9]*')
+before=
+if [[ -n $previous ]]; then before=$(git show "$previous:README.md"); fi
+added=$(LC_ALL=C comm -13 <(operations <<<"$before") <(operations <README.md))
 if [[ -n $added ]]; then
 	notes=$'Added operations:\n\n'$added
 else
-	notes='No new operations. This version updates the existing ones from the API spec.'
+	notes='No new operations. This version updates the existing ones.'
 fi
 
-# package.json can already hold this version when it was raised by hand and never released.
-run npm version "$version" --no-git-tag-version --allow-same-version --ignore-scripts
-run git add -A -- "${files[@]}" package.json package-lock.json
-run git commit --quiet -m "chore: release $tag"
+# Both files can already hold this version when it was raised by hand and never released.
+raised=$(node -p "['./package.json', './package-lock.json'].every((f) => require(f).version === '$version')")
+if [[ -n $changes || $raised != true ]]; then
+	run npm version "$version" --no-git-tag-version --allow-same-version --ignore-scripts
+	run git add -A -- "${files[@]}" package.json package-lock.json
+	run git commit --quiet -m "chore: release $tag"
+fi
 run git tag "$tag"
 run git push --atomic origin HEAD:refs/heads/master "refs/tags/$tag"
 run gh release create "$tag" --verify-tag --title "$tag" --notes "$notes"

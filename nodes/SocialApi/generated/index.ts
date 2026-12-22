@@ -22,7 +22,7 @@ import * as youtubeResource from './descriptions/youtube';
 export const newResources: INodePropertyOptions[] = [
 	{ name: 'Analytics', value: 'analytics' },
 	{ name: 'Automation', value: 'automation' },
-	{ name: 'Export', value: 'export' },
+	{ name: 'Analytics Export', value: 'export' },
 	{ name: 'Facebook', value: 'facebook' },
 	{ name: 'Google Business Profile', value: 'google' },
 	{ name: 'Instagram', value: 'instagram' },

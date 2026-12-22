@@ -5,7 +5,7 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'Get Account Summary',
 		value: 'getTiktokAccountSummary',
-		action: 'Get TikTok account summary',
+		action: 'Get a TikTok account summary',
 		description:
 			'Get the profile of a TikTok account with its followers, likes and number of videos',
 	},
@@ -39,7 +39,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['tiktok'], operation: ['getTiktokAccountSummary'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -48,7 +48,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['tiktok'], operation: ['listTiktokSounds'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -75,9 +75,8 @@ export const fields: INodeProperties[] = [
 					{ name: '30 Days', value: '30DAY' },
 					{ name: '90 Days', value: '90DAY' },
 				],
-				default: '1DAY',
-				description:
-					'Period in which the sounds were popular. The API uses 7 days when you leave this out.',
+				default: '7DAY',
+				description: 'Period in which the sounds were popular. Defaults to 7 days.',
 			},
 			{
 				displayName: 'Genre',
@@ -95,6 +94,6 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['tiktok'], operation: ['syncTiktokVideos'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 ];

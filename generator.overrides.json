@@ -4,7 +4,7 @@
 		"Analytics": { "value": "analytics", "name": "Analytics" },
 		"Automations": { "value": "automation", "name": "Automation" },
 		"Brands": { "value": "brand", "name": "Brand" },
-		"Exports": { "value": "export", "name": "Export" },
+		"Exports": { "value": "export", "name": "Analytics Export" },
 		"Facebook": { "value": "facebook", "name": "Facebook" },
 		"Google": { "value": "google", "name": "Google Business Profile" },
 		"Inbox": { "value": "conversation", "name": "Conversation" },
@@ -33,27 +33,42 @@
 		"GOVT": "Government",
 		"PROF_SERVICES": "Professional Services",
 		"instagram_fb": "Instagram (Facebook Login)",
-		"twitter": "X (Twitter)"
+		"twitter": "X (Twitter)",
+		"dm": "Direct Message",
+		"false": "No",
+		"google": "Google Business Profile",
+		"logged_in": "Logged-In Users Only",
+		"markers": "Formatted Text",
+		"plain": "Plain Text",
+		"true": "Yes"
 	},
 	"fields": {
+		"account_id": { "description": "ID of the connected account, from Account > Get Many" },
+		"automation_id": { "description": "ID of the Automation, from Get Many" },
+		"board_id": { "description": "ID of the board, from List Pinterest Boards" },
+		"brand_id": { "description": "ID of the brand, from Brand > Get Many" },
+		"conversation_id": { "description": "ID of the conversation, from Get Many" },
 		"dimension": {
-			"description": "Only this part of a breakdown, such as FR for an audience country. Metrics without a breakdown are then left out."
+			"label": "Breakdown Value",
+			"description": "Only this value of a breakdown, such as FR for an audience country. Metrics without a breakdown are then left out."
 		},
+		"export_id": { "description": "ID of the export, from Get Many" },
 		"from": { "description": "First day, as YYYY-MM-DD. Defaults to 29 days before the last day." },
 		"media": {
-			"description": "Images, videos or files in order. The source of each is a media ID, a public URL or a platform attachment ID. When you set this, Media IDs is ignored."
-		},
-		"metric": {
-			"description": "Metric names, one per entry. They are added to the ones in Metrics."
+			"description": "Images, videos or files in order. The source of each is a media ID, a public URL or a platform attachment ID. When you set this, 'Media IDs' is ignored."
 		},
 		"metrics": {
 			"description": "Comma-separated metric names. Defaults to every metric that has data."
 		},
 		"platform_data": {
+			"label": "Platform Settings",
 			"description": "Settings for one platform only, under the name of that platform",
 			"example": "{\"instagram\":{\"content_type\":\"feed\"}}"
 		},
+		"queue_id": { "description": "ID of the Queue, from Get Many" },
+		"saved_reply_id": { "description": "ID of the saved reply, from List Saved Replies" },
 		"segments": {
+			"label": "Thread Posts",
 			"description": "More posts that follow this one as a thread on X",
 			"example": "[{\"text\":\"Second post of the thread\"}]"
 		},
@@ -74,25 +89,37 @@
 				},
 				"metadata": {
 					"description": "Connection settings of some platforms. For TikTok, connection_type is business (the default) or creator. For LinkedIn, it is profile or organization, to offer only the member profile or only company Pages. Without it, LinkedIn offers both.",
-					"example": "{\"connection_type\":\"organization\"}"
+					"example": "{\"connection_type\":\"organization\"}",
+					"label": "Connection Settings"
 				},
 				"redirect_uri": {
 					"description": "HTTPS URL that the person returns to after they connect. If you registered redirect URIs in the SocialAPI dashboard, use one of them. Leave it empty to show the default success page."
 				},
 				"state": {
 					"description": "Text that comes back unchanged with the redirect, up to 512 characters"
+				},
+				"select_account": {
+					"description": "Whether the platform asks the person which account to connect, instead of using the one already signed in on their browser. A platform without an account choice shows its usual login screen."
 				}
 			}
 		},
 		"getAccountLimits": {
 			"fields": {
 				"page_id": {
-					"description": "Page or board that the posts_* values describe. Get the ID from Account > List Pages. Defaults to the default page of the account."
+					"description": "Page or board to get the posting limits of. Get the ID from Account > List Pages. Defaults to the default page of the account."
 				}
 			}
 		},
-		"createPinterestBoard": { "fields": { "privacy": { "description": "Who can see the board" } } },
+		"createPinterestBoard": {
+			"action": "Create a Pinterest board",
+			"description": "Create a board on Pinterest",
+			"fields": {
+				"privacy": { "description": "Who can see the board" },
+				"name": { "description": "Name of the board" }
+			}
+		},
 		"updatePinterestBoard": {
+			"action": "Update a Pinterest board",
 			"description": "Change the name, description or privacy of a Pinterest board",
 			"fields": { "privacy": { "description": "Who can see the board" } }
 		},
@@ -112,13 +139,18 @@
 			"description": "Refresh the posts of an account, so that new posts appear and engagement counts update. It runs in the background: check it with Get Post Sync Status."
 		},
 		"getAccountAnalytics": {
+			"name": "Get Account History",
+			"action": "Get the analytics history of an account",
 			"description": "Get the daily history of an account: followers, platform insights, audience demographics and inbox activity",
 			"fields": { "page_id": { "description": "Only this page of a multi-page account" } }
 		},
 		"getAccountBestTimes": {
+			"action": "Get the best times to post",
 			"description": "See on which weekdays and hours the posts of an account did best over the last 90 days, or less if your plan keeps less. It needs at least 10 posts."
 		},
 		"getAnalyticsOverview": {
+			"name": "Get Overview",
+			"action": "Get an analytics overview",
 			"description": "Get totals for the posts published in a period, compared with the period before, with breakdowns, top posts and best hours",
 			"fields": {
 				"account_id": { "description": "Only this connected account" },
@@ -131,9 +163,13 @@
 			}
 		},
 		"getBrandAnalytics": {
+			"name": "Get Brand History",
+			"action": "Get the analytics history of a brand",
 			"description": "Get the daily history of a brand, added up over its accounts and pages"
 		},
 		"getPostAnalytics": {
+			"name": "Get Post History",
+			"action": "Get the analytics history of a post",
 			"description": "Get the daily history of a published post, to see how its figures grew. For the current figures, use Post > Get Metrics.",
 			"fields": {
 				"post_id": {
@@ -142,11 +178,13 @@
 			}
 		},
 		"createAutomation": {
-			"description": "Create an Automation that answers matching comments or DMs on an Instagram or Facebook account, without a workflow. Each action costs the same credits as when you call it from a workflow.",
+			"name": "Create",
+			"action": "Create an automation",
+			"description": "Create an Automation that answers matching comments or direct messages on an Instagram or Facebook account, without a workflow. Each action costs the same credits as when you call it from a workflow.",
 			"fields": {
 				"account_id": { "description": "The connected Instagram or Facebook account" },
 				"follow_gate": {
-					"description": "Ask the person to follow the account, and send the link once they do. Instagram with the comment trigger only. Use this or Steps, not both."
+					"description": "Ask the person to follow the account, and send the link once they do. Instagram with the comment trigger only. Use this or 'Steps', not both. Every key in this example is required: {\"keywords\":[\"link\"],\"opening_texts\":[\"Tap below to get the link\"],\"button_title\":\"Get the link\",\"not_following_texts\":[\"Follow us first and tap again\"],\"retry_button_title\":\"I followed\",\"link_texts\":[\"Here you go: https://example.com\"]}"
 				},
 				"once_per_person": {
 					"description": "Whether to reach each person at most once. A run in which every action failed does not count."
@@ -160,14 +198,18 @@
 				},
 				"trigger": {
 					"description": "What starts the Automation: a comment on a post or a direct message"
-				}
+				},
+				"name": { "description": "Name of the Automation, 1 to 100 characters" }
 			}
 		},
 		"listAutomationFirings": {
-			"name": "List Automation Runs",
-			"action": "List the runs of an Automation"
+			"name": "List Runs",
+			"action": "List the runs of an automation",
+			"description": "List the runs of an Automation in the last 30 days, newest first, with the result of each action"
 		},
 		"updateAutomation": {
+			"name": "Update",
+			"action": "Update an automation",
 			"description": "Change, pause or resume an Automation. Fields that you leave out stay as they are.",
 			"fields": {
 				"once_per_person": { "description": "Whether to reach each person at most once" },
@@ -178,7 +220,8 @@
 				"steps": {
 					"description": "What the Automation does. This replaces the whole list of steps.",
 					"example": "[{\"key\":\"start\",\"actions\":[{\"type\":\"private_reply\",\"private_reply\":{\"texts\":[\"Hello!\"]}}]}]"
-				}
+				},
+				"name": { "description": "New name, 1 to 100 characters" }
 			}
 		},
 		"listComments": {
@@ -203,14 +246,14 @@
 		"replyToComment": {
 			"fields": {
 				"attachment": {
-					"description": "One image to send with the reply. Works when capabilities.can_reply_with_media of the comment is true."
+					"description": "One image to send with the reply. The Get Many operation shows whether a comment accepts one, in capabilities.can_reply_with_media."
 				}
 			}
 		},
 		"sendPrivateReply": {
 			"fields": {
 				"attachment": {
-					"description": "One image, video, audio or file to send instead of text. The platform does not take both, so set Text to the expression {{ '' }} and leave out Buttons."
+					"description": "One image, video, audio or file to send instead of text. The platform does not take both, so set 'Text' to the expression {{ '' }} and leave out 'Buttons'."
 				},
 				"buttons": { "description": "1 to 3 buttons to show below the text" }
 			}
@@ -229,52 +272,63 @@
 					"example": "[{\"title\":\"Product name\",\"subtitle\":\"Short text\",\"image_url\":\"https://example.com/p.jpg\"}]"
 				},
 				"list_button": {
-					"description": "Label of the button that opens the list, up to 20 characters. Required with List Sections."
+					"description": "Label of the button that opens the list, up to 20 characters. Required with 'List Sections'."
 				},
 				"list_sections": {
-					"description": "List that opens from one button, with at most 10 rows over all sections. WhatsApp only, together with List Button.",
+					"description": "List that opens from one button, with at most 10 rows over all sections. WhatsApp only, together with 'List Button'.",
 					"example": "[{\"title\":\"Services\",\"rows\":[{\"id\":\"cut\",\"title\":\"Haircut\",\"description\":\"30 min\"}]}]"
 				},
-				"quick_replies": { "description": "Up to 13 ready answers to show above the keyboard" },
+				"quick_replies": {
+					"description": "Up to 13 ready answers to show above the keyboard. They need a text."
+				},
 				"reply_to_message_id": {
-					"description": "Message to reply to: its platform_id from List Messages. Works when capabilities.reply_to of the conversation is true."
+					"description": "The platform_id of the message to reply to, from List Messages. Not every conversation accepts it: the Get operation shows this in capabilities.reply_to."
 				},
 				"text_format": {
-					"description": "Plain sends the text exactly as written. Markers shows *bold*, _italic_ and ~strike~ as formatted text, when capabilities.text_formats of the conversation lists it."
+					"description": "'Plain Text' sends the text exactly as written. 'Formatted Text' shows text between asterisks, underscores or tildes as bold, italic or struck through. The Get operation lists what a conversation accepts, in capabilities.text_formats."
 				}
 			}
 		},
 		"addMessageReaction": {
+			"name": "React to Message",
 			"description": "Add an emoji reaction to a message, or replace the one you added",
 			"fields": {
 				"account_id": { "description": "The connected account that reacts" },
-				"message_id": { "description": "Message to react to: its platform_id from List Messages" },
+				"message_id": {
+					"description": "The platform_id of the message to react to, from List Messages"
+				},
 				"reaction": {
 					"label": "Emoji",
-					"description": "The emoji itself. Some conversations accept only the ones in capabilities.reaction_emojis."
+					"description": "The emoji character itself. Some conversations accept only certain emojis: the Get operation lists them in capabilities.reaction_emojis."
 				}
 			}
 		},
 		"removeMessageReaction": {
+			"name": "Remove Reaction",
+			"description": "Remove the emoji reaction of an account from a message",
 			"fields": {
 				"message_id": {
-					"description": "Message that has the reaction: its platform_id from List Messages"
+					"description": "The platform_id of the message that has the reaction, from List Messages"
 				}
 			}
 		},
 		"unsendMessage": {
-			"description": "Delete a message you sent, for you and for the other person. Works when capabilities.unsend of the conversation is true.",
+			"name": "Unsend Message",
+			"description": "Delete a message you sent, for you and for the other person. Not every platform allows it, and some only for a limited time.",
 			"fields": {
-				"message_id": { "description": "Message to delete: its platform_id from List Messages" }
+				"message_id": {
+					"description": "The platform_id of the message to delete, from List Messages. The Get operation shows whether the conversation allows it, in capabilities.unsend."
+				}
 			}
 		},
 		"getInboxMedia": {
 			"name": "Download Inbox Media",
-			"action": "Download inbox media",
-			"description": "Download an attachment that you received on WhatsApp or Telegram, or one that you sent with a media ID"
+			"action": "Download an inbox attachment",
+			"description": "Download an attachment that you received on WhatsApp or Telegram, or one that you sent with a media ID",
+			"fields": { "media_id": { "description": "ID of the attachment" } }
 		},
 		"getInboxSyncStatus": {
-			"name": "Get Sync Status",
+			"name": "Get Inbox Sync Status",
 			"action": "Get the sync status of an inbox",
 			"description": "Check whether an inbox sync is running, and when the last one finished",
 			"fields": {
@@ -286,37 +340,47 @@
 		"startInboxSync": {
 			"name": "Sync Inbox",
 			"action": "Sync the inbox of an account",
-			"description": "Refresh the inbox of an account from the platform. It runs in the background: check it with Get Sync Status.",
+			"description": "Refresh the inbox of an account from the platform. It runs in the background: check it with Get Inbox Sync Status.",
 			"fields": {
 				"account_id": { "description": "The connected account to refresh" },
 				"conversation_id": { "description": "Refresh only this conversation" }
 			}
 		},
 		"createSavedReply": {
+			"name": "Create Saved Reply",
 			"description": "Save a reply under a title, so that you can use it again",
 			"fields": {
 				"text": { "description": "The reply itself, up to 4096 characters. Line breaks are kept." },
 				"title": { "description": "Name to show in the list, up to 100 characters" }
 			}
 		},
-		"updateSavedReply": { "description": "Change the title or the text of a saved reply" },
+		"updateSavedReply": {
+			"name": "Update Saved Reply",
+			"description": "Change the title or the text of a saved reply"
+		},
 		"createExport": {
-			"description": "Start an export of the analytics of an account. It runs in the background: check it with Get Export.",
+			"name": "Create",
+			"action": "Create an analytics export",
+			"description": "Start an export of the analytics of an account. It runs in the background: check it with Get.",
 			"fields": {
 				"include_transcript": {
-					"description": "Whether to add the transcript of each video. Some TikTok accounts do not support it."
+					"description": "Whether to add the transcript of each video. Some TikTok accounts do not support it.",
+					"label": "Include Transcripts"
 				},
 				"include_vision": {
-					"description": "Whether to add an AI summary of what each video shows. Some TikTok accounts do not support it."
+					"description": "Whether to add an AI summary of what each video shows. Some TikTok accounts do not support it.",
+					"label": "Include Video Summaries"
 				}
 			}
 		},
 		"getExport": {
-			"name": "Get Export",
-			"action": "Get the status and result of an export",
+			"name": "Get",
+			"action": "Get an analytics export",
 			"description": "Get the progress of an export and, once it is completed, the links to the Excel file and the report"
 		},
 		"listExports": {
+			"name": "Get Many",
+			"action": "Get many analytics exports",
 			"description": "List your 50 most recent exports",
 			"fields": {
 				"status": {
@@ -328,7 +392,10 @@
 			"name": "Get Daily Page Insights",
 			"description": "Get one row per day for a Page: followers, views, reach and post engagements",
 			"fields": {
-				"days": { "description": "Number of past days to return, 1 to 365. Defaults to 365." },
+				"days": {
+					"description": "Number of past days to return, 1 to 365. Defaults to 365.",
+					"default": 365
+				},
 				"page_id": {
 					"description": "Page to report on. Get the ID from Account > List Pages. Defaults to the default Page of the account."
 				}
@@ -336,6 +403,7 @@
 		},
 		"getFacebookPageSummary": {
 			"name": "Get Page Insights Summary",
+			"action": "Get a Facebook Page insights summary",
 			"description": "Get the totals of a Page for the last 30 days: followers, views, reach, post engagements and net new followers",
 			"fields": {
 				"page_id": {
@@ -349,14 +417,19 @@
 			"description": "Add a button for bookings, reservations or orders to the profile of a location",
 			"fields": {
 				"is_preferred": {
-					"label": "Preferred",
+					"label": "Preferred Link",
 					"description": "Whether this link is the preferred one of its type"
 				},
 				"place_action_type": {
 					"required": true,
-					"description": "Kind of link, such as DINING_RESERVATION or FOOD_ORDERING. List Action Link Types shows the ones the location can offer."
+					"description": "Kind of link, such as DINING_RESERVATION or FOOD_ORDERING. List Action Link Types shows the ones the location can offer.",
+					"label": "Link Type"
 				},
-				"uri": { "required": true, "description": "Web page that the button opens" }
+				"uri": {
+					"required": true,
+					"description": "Web page that the button opens",
+					"label": "Link URL"
+				}
 			}
 		},
 		"updateGooglePlaceActionLink": {
@@ -365,14 +438,15 @@
 			"description": "Change an action link. Links that another provider added cannot be changed.",
 			"fields": {
 				"is_preferred": {
-					"label": "Preferred",
+					"label": "Preferred Link",
 					"description": "Whether this link is the preferred one of its type"
 				},
 				"link_id": { "description": "The ID from List Action Links" },
 				"place_action_type": {
-					"description": "Kind of link, such as DINING_RESERVATION or FOOD_ORDERING. List Action Link Types shows the ones the location can offer."
+					"description": "Kind of link, such as DINING_RESERVATION or FOOD_ORDERING. List Action Link Types shows the ones the location can offer.",
+					"label": "Link Type"
 				},
-				"uri": { "description": "Web page that the button opens" }
+				"uri": { "description": "Web page that the button opens", "label": "Link URL" }
 			}
 		},
 		"deleteGooglePlaceActionLink": {
@@ -383,7 +457,8 @@
 		},
 		"listGooglePlaceActionLinks": {
 			"name": "List Action Links",
-			"action": "List the action links of a location"
+			"action": "List the action links of a location",
+			"description": "List the booking, reservation and ordering links shown as buttons on the profile of a location"
 		},
 		"listGooglePlaceActionTypes": {
 			"name": "List Action Link Types",
@@ -400,7 +475,10 @@
 			"action": "Add media to a location",
 			"description": "Add a photo or video to the profile of a location",
 			"fields": {
-				"category": { "description": "Where the photo or video belongs on the profile" },
+				"category": {
+					"description": "Where the photo or video belongs on the profile",
+					"default": "ADDITIONAL"
+				},
 				"media": {
 					"description": "The photo or video, as a list with exactly one item. Its source is a media ID, a public URL or an ID from an upload to Google."
 				}
@@ -431,7 +509,8 @@
 		},
 		"getGoogleFoodMenus": {
 			"name": "Get Food Menus",
-			"action": "Get the food menus of a location"
+			"action": "Get the food menus of a location",
+			"description": "Get the menus of a location with their sections, dishes and prices"
 		},
 		"updateGoogleFoodMenus": {
 			"name": "Replace Food Menus",
@@ -472,7 +551,11 @@
 			"action": "Invite a manager to a location",
 			"description": "Invite a person by email to manage the profile. The account must be connected with the Google login of an owner."
 		},
-		"listGoogleManagers": { "name": "List Managers", "action": "List the managers of a location" },
+		"listGoogleManagers": {
+			"name": "List Managers",
+			"action": "List the managers of a location",
+			"description": "List everyone with access to the profile: owners, managers and pending invitations"
+		},
 		"removeGoogleManager": {
 			"name": "Remove Manager",
 			"action": "Remove a manager from a location",
@@ -504,13 +587,17 @@
 			"action": "Update a location",
 			"description": "Change the public profile of a location. A field that you leave out stays as it is, and one that you send empty is cleared.",
 			"fields": {
-				"ad_phone": { "description": "Phone number to show in Google Ads extensions" },
+				"ad_phone": {
+					"description": "Phone number to show in Google Ads extensions",
+					"label": "Google Ads Phone Number"
+				},
 				"categories": {
 					"description": "Primary and additional categories. The additional ones replace the whole list."
 				},
 				"latlng": { "label": "Coordinates" },
 				"more_hours": {
-					"description": "Extra opening hours of one service, such as the drive-through"
+					"description": "Extra opening hours of one service, such as the drive-through. The periods look the same as in 'Regular Hours'.",
+					"example": "[{\"hours_type_id\":\"DRIVE_THROUGH\",\"periods\":[]}]"
 				},
 				"open_status": { "description": "One of OPEN, CLOSED_TEMPORARILY or CLOSED_PERMANENTLY" },
 				"phone_numbers": {
@@ -528,7 +615,8 @@
 				"special_hours": { "description": "Opening hours on certain dates, such as holidays" },
 				"title": { "description": "Name of the business" },
 				"validate_only": { "description": "Whether to only check the change, without applying it" },
-				"website_uri": { "label": "Website" }
+				"website_uri": { "label": "Website" },
+				"description": { "description": "Description of the business" }
 			}
 		},
 		"acceptInstagramCollab": {
@@ -549,6 +637,7 @@
 		},
 		"getInstagramAccountSummary": {
 			"name": "Get Account Summary",
+			"action": "Get an Instagram account summary",
 			"description": "Get the profile counts of an account and its totals for the last 30 days: reach, views, interactions, engaged accounts and net new followers"
 		},
 		"getInstagramParticipantProfile": {
@@ -556,7 +645,9 @@
 			"action": "Get the profile of an Instagram participant",
 			"description": "Get the Instagram profile of a person in a conversation, and whether you follow each other",
 			"fields": {
-				"participant_id": { "description": "Instagram ID of the person, from the conversation" }
+				"participant_id": {
+					"description": "Instagram ID of the person: the participant_id from Conversation > Get"
+				}
 			}
 		},
 		"listInstagramCollaborators": {
@@ -571,11 +662,15 @@
 			"name": "List Stories",
 			"description": "List the stories of an account that are live now"
 		},
-		"getLinkedinInsights": { "name": "Get Insights" },
+		"getLinkedinInsights": {
+			"name": "Get Insights",
+			"description": "Get the follower count of a LinkedIn account and the performance of its recent posts"
+		},
 		"createPost": {
 			"fields": {
 				"stagger": {
-					"description": "Publish to the targets one after another, with a random delay between the two limits, in seconds. Needs Schedule At or Publish Now."
+					"description": "Publish to the targets one after another, with a random delay between the two limits, in seconds. Needs 'Schedule At' or 'Publish Now'.",
+					"label": "Delay Between Targets"
 				}
 			}
 		},
@@ -589,7 +684,7 @@
 					"description": "New images, videos or files, in order. The source of each is a media ID, a public URL or a platform attachment ID."
 				},
 				"targets": {
-					"description": "Accounts to publish to. Each can have its own text, media and settings.",
+					"description": "Accounts to publish to. Each can have its own text, media and settings. This replaces all the current ones.",
 					"example": "[{\"account_id\":\"acc_01HZ9X3Q4R5M6N7P8V2K0W1J\",\"text\":\"Text for this account\"}]"
 				},
 				"title": { "description": "New title" },
@@ -616,13 +711,17 @@
 			"action": "Import posts from a CSV file",
 			"description": "Create several posts from a CSV file",
 			"fields": {
-				"dry_run": { "description": "Choose True to check the file without creating posts" },
+				"dry_run": {
+					"description": "Choose Yes to check the file without creating posts",
+					"label": "Check Only"
+				},
 				"file": {
-					"description": "Name of the binary field that holds the CSV file, up to 5 MB. Its columns are text, title, account_ids, scheduled_at, visibility, first_comment, platform_data and board_id, in this order. Only text is required, and account_ids is separated by |."
+					"description": "Name of the binary field that holds the CSV file, up to 5 MB. Its columns are text, title, account_ids, scheduled_at, visibility, first_comment, platform_data and board_id, in this order. Only text is required. Put | between several account_ids."
 				}
 			}
 		},
 		"getBatchPostMetrics": {
+			"action": "Get the metrics of several posts",
 			"description": "Get the engagement metrics of up to 20 published posts at once",
 			"fields": {
 				"post_ids": {
@@ -631,6 +730,8 @@
 			}
 		},
 		"createQueue": {
+			"name": "Create",
+			"action": "Create a queue",
 			"description": "Create a weekly list of posting times for a Brand. A Brand can have up to 20 Queues.",
 			"fields": {
 				"active": {
@@ -639,32 +740,61 @@
 				"brand_id": { "description": "Brand to create the Queue for" },
 				"name": { "description": "Name of the Queue" },
 				"slots": {
-					"description": "Weekly posting times, 1 to 100. Each has a day, as an English weekday in lowercase, and a time, as HH:MM in the timezone of the Queue."
+					"description": "Weekly posting times, 1 to 100. Each has a day, as an English weekday in lowercase, and a time, as HH:MM in the timezone of the Queue.",
+					"label": "Posting Times"
 				},
-				"timezone": { "description": "IANA timezone of the posting times" }
+				"timezone": { "description": "IANA timezone of the posting times" },
+				"is_default": {
+					"label": "Default Queue",
+					"description": "Whether to make this the default Queue of the Brand. The first Queue of a Brand is always the default."
+				}
 			}
 		},
-		"deleteQueue": { "description": "Delete a Queue. Its posts keep their scheduled times." },
-		"getQueue": { "description": "Get one Queue with its posting times" },
-		"previewQueue": { "description": "List the next free times of a Queue, soonest first" },
+		"deleteQueue": {
+			"name": "Delete",
+			"action": "Delete a queue",
+			"description": "Delete a Queue. Its posts keep their scheduled times."
+		},
+		"getQueue": {
+			"name": "Get",
+			"action": "Get a queue",
+			"description": "Get one Queue with its posting times"
+		},
+		"previewQueue": {
+			"name": "Preview Next Times",
+			"action": "Preview the next times of a queue",
+			"description": "List the next free times of a Queue, soonest first",
+			"fields": {
+				"count": {
+					"description": "Number of times to list, 1 to 100. Defaults to 10.",
+					"default": 10
+				}
+			}
+		},
 		"updateQueue": {
+			"name": "Update",
+			"action": "Update a queue",
 			"description": "Change, pause or resume a Queue. Fields that you leave out stay as they are.",
 			"fields": {
 				"active": {
 					"description": "Whether the Queue takes new posts. The posts already in it keep their times."
 				},
 				"is_default": {
-					"description": "Whether to make this the default Queue of the Brand. Only true is accepted: to change the default, set it on another Queue."
+					"description": "Whether to make this the default Queue of the Brand. Only true is accepted: to change the default, set it on another Queue.",
+					"label": "Default Queue"
 				},
 				"reshuffle_existing": {
-					"description": "Whether to move the posts in the Queue to the new times, in their current order"
+					"description": "Whether to move the posts in the Queue to the new times, in their current order",
+					"label": "Move Scheduled Posts"
 				},
 				"slots": {
-					"description": "New weekly posting times, which replace the whole list. Each has a day, as an English weekday in lowercase, and a time, as HH:MM."
+					"description": "New weekly posting times, which replace the whole list. Each has a day, as an English weekday in lowercase, and a time, as HH:MM.",
+					"label": "Posting Times"
 				}
 			}
 		},
 		"listReviewAccounts": {
+			"action": "List accounts with reviews",
 			"description": "List the accounts that can have reviews, each with its average rating and number of reviews",
 			"fields": {
 				"platform": { "description": "Only accounts of this platform: google or app_store_connect" }
@@ -682,7 +812,7 @@
 					"label": "Metrics",
 					"description": "Comma-separated metric names. Defaults to all the metrics of the level."
 				},
-				"post_id": { "description": "Platform ID of the post. Required when Level is media." },
+				"post_id": { "description": "Platform ID of the post. Required when 'Level' is media." },
 				"since": { "description": "Start of the period as a Unix timestamp, at most 2 years ago" },
 				"until": { "description": "End of the period as a Unix timestamp, at most 2 years ago" }
 			}
@@ -697,6 +827,7 @@
 		},
 		"getTiktokAccountSummary": {
 			"name": "Get Account Summary",
+			"action": "Get a TikTok account summary",
 			"description": "Get the profile of a TikTok account with its followers, likes and number of videos"
 		},
 		"listTiktokSounds": {
@@ -707,7 +838,8 @@
 					"description": "Country to list the sounds for, as two uppercase letters. Defaults to US."
 				},
 				"date_range": {
-					"description": "Period in which the sounds were popular. The API uses 7 days when you leave this out."
+					"description": "Period in which the sounds were popular. Defaults to 7 days.",
+					"default": "7DAY"
 				},
 				"genre": { "description": "A genre from List Sound Genres. Defaults to ALL." }
 			}
@@ -745,13 +877,14 @@
 		},
 		"getWhatsappTemplate": {
 			"name": "Get Template",
-			"description": "Get one message template",
+			"description": "Get one message template by its WhatsApp ID",
 			"fields": {
 				"template_id": { "description": "WhatsApp ID of the template, from List Templates" }
 			}
 		},
 		"updateWhatsappTemplate": {
 			"name": "Update Template",
+			"action": "Update a message template",
 			"description": "Replace the components of a template. It must be approved, rejected or paused, and Meta reviews it again.",
 			"fields": {
 				"components": {
@@ -780,6 +913,7 @@
 		},
 		"getWhatsappBusinessProfile": {
 			"name": "Get Business Profile",
+			"action": "Get a WhatsApp business profile",
 			"description": "Get the public business profile that customers see in the chat",
 			"fields": {
 				"phone_number_id": {
@@ -789,6 +923,7 @@
 		},
 		"updateWhatsappBusinessProfile": {
 			"name": "Update Business Profile",
+			"action": "Update a WhatsApp business profile",
 			"description": "Change the public business profile. Fields that you leave out stay as they are.",
 			"fields": {
 				"about": { "description": "Short line of the profile, up to 139 characters" },
@@ -801,7 +936,7 @@
 				"profile_picture_handle": {
 					"description": "Handle of the new picture, from the Resumable Upload API of Meta"
 				},
-				"vertical": { "label": "Industry", "description": "Kind of business" },
+				"vertical": { "label": "Industry", "description": "Kind of business", "default": "OTHER" },
 				"websites": { "description": "Websites of the business, at most 2" }
 			}
 		},
@@ -840,6 +975,7 @@
 		},
 		"getYoutubeChannelSummary": {
 			"name": "Get Channel Summary",
+			"action": "Get a YouTube channel summary",
 			"description": "Get the title of a YouTube channel with its subscribers, videos and views"
 		},
 		"moderateYoutubeComment": {
@@ -873,7 +1009,7 @@
 					"label": "Thumbnail URL",
 					"description": "Public URL of a JPG or PNG image, up to 50 MB. The channel must be verified to use custom thumbnails. If YouTube refuses the image, nothing else is changed."
 				},
-				"tags": { "description": "Studio tags of the video" },
+				"tags": { "description": "Tags of the video, as in YouTube Studio" },
 				"visibility": { "description": "Who can see the video: public, unlisted or private" }
 			}
 		},
@@ -881,6 +1017,41 @@
 			"name": "Sync Videos",
 			"action": "Sync the videos of a YouTube account",
 			"description": "Refresh the videos of an account. It runs in the background: check it with Account > Get Post Sync Status."
+		},
+		"deletePinterestBoard": {
+			"action": "Delete a Pinterest board",
+			"description": "Delete a board on Pinterest, along with every pin saved to it"
+		},
+		"getPinterestAccountSummary": {
+			"action": "Get a Pinterest account summary",
+			"description": "Get the public figures of a Pinterest account: followers, pins, boards and monthly views"
+		},
+		"listPinterestBoards": { "description": "List the boards of a Pinterest account" },
+		"listPinterestPins": { "description": "List the pins of a Pinterest account" },
+		"deleteAutomation": {
+			"name": "Delete",
+			"action": "Delete an automation",
+			"description": "Delete an Automation and its run history. Buttons that it already sent stop working."
+		},
+		"getAutomation": {
+			"name": "Get",
+			"action": "Get an automation",
+			"description": "Get one Automation with its number of runs, sent actions and failed actions"
+		},
+		"listAutomations": {
+			"name": "Get Many",
+			"action": "Get many automations",
+			"description": "List your Automations, newest first"
+		},
+		"deleteSavedReply": {
+			"name": "Delete Saved Reply",
+			"description": "Delete a saved reply. Messages that you already sent with its text stay as they are."
+		},
+		"listSavedReplies": { "description": "List your saved replies, sorted by title" },
+		"listExportVideos": {
+			"name": "Get Videos",
+			"action": "Get the videos of an analytics export",
+			"description": "Get the videos of a completed export with their metrics and, if the export includes them, transcripts and AI summaries"
 		}
 	}
 }

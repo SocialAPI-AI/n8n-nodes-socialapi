@@ -18,8 +18,7 @@ export const operations: INodePropertyOptions[] = [
 		name: 'Get Food Menus',
 		value: 'getGoogleFoodMenus',
 		action: 'Get the food menus of a location',
-		description:
-			"Returns the location's menus with their sections, dishes, prices and dish details",
+		description: 'Get the menus of a location with their sections, dishes and prices',
 	},
 	{
 		name: 'Get Media Item',
@@ -52,7 +51,7 @@ export const operations: INodePropertyOptions[] = [
 		value: 'listGooglePlaceActionLinks',
 		action: 'List the action links of a location',
 		description:
-			"Returns the booking, reservation and ordering links shown as buttons on the location's profile",
+			'List the booking, reservation and ordering links shown as buttons on the profile of a location',
 	},
 	{
 		name: 'List Attributes',
@@ -72,7 +71,7 @@ export const operations: INodePropertyOptions[] = [
 		value: 'listGoogleManagers',
 		action: 'List the managers of a location',
 		description:
-			'Returns everyone with access to the profile: owners, managers and pending invitations',
+			'List everyone with access to the profile: owners, managers and pending invitations',
 	},
 	{
 		name: 'List Media',
@@ -141,7 +140,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['addGoogleManager'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Email',
@@ -150,7 +149,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['addGoogleManager'] } },
 		default: '',
-		placeholder: 'jane@agency.example',
+		placeholder: 'e.g. jane@agency.example',
 		description: 'Email address to invite',
 	},
 	{
@@ -160,7 +159,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['createGoogleMedia'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Category',
@@ -183,7 +182,7 @@ export const fields: INodeProperties[] = [
 			{ name: 'Rooms', value: 'ROOMS' },
 			{ name: 'Teams', value: 'TEAMS' },
 		],
-		default: 'INTERIOR',
+		default: 'ADDITIONAL',
 		description: 'Where the photo or video belongs on the profile',
 	},
 	{
@@ -211,7 +210,7 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
-				placeholder: 'Main dining room',
+				placeholder: 'e.g. Main dining room',
 			},
 		],
 	},
@@ -222,27 +221,27 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['createGooglePlaceActionLink'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
-		displayName: 'Place Action Type',
+		displayName: 'Link Type',
 		name: 'place_action_type',
 		type: 'string',
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['createGooglePlaceActionLink'] } },
 		default: '',
-		placeholder: 'DINING_RESERVATION',
+		placeholder: 'e.g. DINING_RESERVATION',
 		description:
 			'Kind of link, such as DINING_RESERVATION or FOOD_ORDERING. List Action Link Types shows the ones the location can offer.',
 	},
 	{
-		displayName: 'URI',
+		displayName: 'Link URL',
 		name: 'uri',
 		type: 'string',
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['createGooglePlaceActionLink'] } },
 		default: '',
-		placeholder: 'https://book.example/joes',
+		placeholder: 'e.g. https://book.example/joes',
 		description: 'Web page that the button opens',
 	},
 	{
@@ -254,7 +253,7 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['google'], operation: ['createGooglePlaceActionLink'] } },
 		options: [
 			{
-				displayName: 'Preferred',
+				displayName: 'Preferred Link',
 				name: 'is_preferred',
 				type: 'boolean',
 				default: false,
@@ -269,7 +268,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['deleteGoogleMedia'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Media ID',
@@ -287,7 +286,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['deleteGooglePlaceActionLink'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Link ID',
@@ -305,7 +304,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['getGoogleFoodMenus'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -314,7 +313,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['getGoogleInsights'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Start Date',
@@ -358,7 +357,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['getGoogleMedia'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Media ID',
@@ -376,7 +375,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['listGoogleAttributes'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -387,7 +386,7 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['google'], operation: ['listGoogleAvailableAttributes'] },
 		},
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -396,7 +395,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['listGoogleManagers'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -405,7 +404,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['listGoogleMedia'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Return All',
@@ -450,7 +449,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['listGooglePlaceActionLinks'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -459,7 +458,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['listGooglePlaceActionTypes'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -485,7 +484,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['listGoogleSearchKeywords'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Start Month',
@@ -531,7 +530,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['removeGoogleManager'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Manager ID',
@@ -549,7 +548,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['updateGoogleAttributes'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Attributes',
@@ -569,7 +568,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['updateGoogleFoodMenus'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Menus',
@@ -589,7 +588,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['updateGoogleLocation'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -599,13 +598,6 @@ export const fields: INodeProperties[] = [
 		default: {},
 		displayOptions: { show: { resource: ['google'], operation: ['updateGoogleLocation'] } },
 		options: [
-			{
-				displayName: 'Ad Phone',
-				name: 'ad_phone',
-				type: 'string',
-				default: '',
-				description: 'Phone number to show in Google Ads extensions',
-			},
 			{
 				displayName: 'Categories',
 				name: 'categories',
@@ -628,7 +620,15 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
-				placeholder: 'Wood-fired pizza since 1998',
+				placeholder: 'e.g. Wood-fired pizza since 1998',
+				description: 'Description of the business',
+			},
+			{
+				displayName: 'Google Ads Phone Number',
+				name: 'ad_phone',
+				type: 'string',
+				default: '',
+				description: 'Phone number to show in Google Ads extensions',
 			},
 			{
 				displayName: 'Labels',
@@ -642,15 +642,16 @@ export const fields: INodeProperties[] = [
 				name: 'more_hours',
 				type: 'json',
 				default: '',
-				description: 'Extra opening hours of one service, such as the drive-through',
-				hint: 'Example: [{"hours_type_id":"DRIVE_THROUGH","periods":[{"close_day":"MONDAY","close_time":"17:30","open_day":"MONDAY","open_time":"09:00"}]}]',
+				description:
+					"Extra opening hours of one service, such as the drive-through. The periods look the same as in 'Regular Hours'.",
+				hint: 'Example: [{"hours_type_id":"DRIVE_THROUGH","periods":[]}]',
 			},
 			{
 				displayName: 'Open Status',
 				name: 'open_status',
 				type: 'string',
 				default: '',
-				placeholder: 'OPEN',
+				placeholder: 'e.g. OPEN',
 				description: 'One of OPEN, CLOSED_TEMPORARILY or CLOSED_PERMANENTLY',
 			},
 			{
@@ -700,7 +701,7 @@ export const fields: INodeProperties[] = [
 				name: 'store_code',
 				type: 'string',
 				default: '',
-				placeholder: 'JP-01',
+				placeholder: 'e.g. JP-01',
 			},
 			{
 				displayName: 'Storefront Address',
@@ -714,7 +715,7 @@ export const fields: INodeProperties[] = [
 				name: 'title',
 				type: 'string',
 				default: '',
-				placeholder: "Joe's Pizza (Downtown)",
+				placeholder: "e.g. Joe's Pizza (Downtown)",
 				description: 'Name of the business',
 			},
 			{
@@ -729,7 +730,7 @@ export const fields: INodeProperties[] = [
 				name: 'website_uri',
 				type: 'string',
 				default: '',
-				placeholder: 'https://joes.example',
+				placeholder: 'e.g. https://joes.example',
 			},
 		],
 	},
@@ -740,7 +741,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['google'], operation: ['updateGooglePlaceActionLink'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Link ID',
@@ -760,28 +761,28 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['google'], operation: ['updateGooglePlaceActionLink'] } },
 		options: [
 			{
-				displayName: 'Place Action Type',
+				displayName: 'Link Type',
 				name: 'place_action_type',
 				type: 'string',
 				default: '',
-				placeholder: 'DINING_RESERVATION',
+				placeholder: 'e.g. DINING_RESERVATION',
 				description:
 					'Kind of link, such as DINING_RESERVATION or FOOD_ORDERING. List Action Link Types shows the ones the location can offer.',
 			},
 			{
-				displayName: 'Preferred',
+				displayName: 'Link URL',
+				name: 'uri',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. https://book.example/joes',
+				description: 'Web page that the button opens',
+			},
+			{
+				displayName: 'Preferred Link',
 				name: 'is_preferred',
 				type: 'boolean',
 				default: false,
 				description: 'Whether this link is the preferred one of its type',
-			},
-			{
-				displayName: 'URI',
-				name: 'uri',
-				type: 'string',
-				default: '',
-				placeholder: 'https://book.example/joes',
-				description: 'Web page that the button opens',
 			},
 		],
 	},

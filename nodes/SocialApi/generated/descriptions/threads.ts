@@ -25,7 +25,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['threads'], operation: ['getThreadsInsights'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Level',
@@ -63,21 +63,23 @@ export const fields: INodeProperties[] = [
 				name: 'post_id',
 				type: 'string',
 				default: '',
-				description: 'Platform ID of the post. Required when Level is media.',
+				description: "Platform ID of the post. Required when 'Level' is media.",
 			},
 			{
 				displayName: 'Since',
 				name: 'since',
 				type: 'number',
 				default: 0,
-				description: 'Start of the period as a Unix timestamp, at most 2 years ago',
+				description:
+					'Start of the period as a Unix timestamp, at most 2 years ago. Set a value, because the field starts at 0.',
 			},
 			{
 				displayName: 'Until',
 				name: 'until',
 				type: 'number',
 				default: 0,
-				description: 'End of the period as a Unix timestamp, at most 2 years ago',
+				description:
+					'End of the period as a Unix timestamp, at most 2 years ago. Set a value, because the field starts at 0.',
 			},
 		],
 	},

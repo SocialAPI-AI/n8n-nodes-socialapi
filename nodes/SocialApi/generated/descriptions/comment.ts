@@ -17,7 +17,7 @@ export const fields: INodeProperties[] = [
 				name: 'moderation_status',
 				type: 'string',
 				default: '',
-				placeholder: 'held_for_review',
+				placeholder: 'e.g. held_for_review',
 				description:
 					'Only comments with this status: published (default), held_for_review or likely_spam. YouTube only.',
 			},
@@ -26,7 +26,7 @@ export const fields: INodeProperties[] = [
 				name: 'order',
 				type: 'string',
 				default: '',
-				placeholder: 'relevance',
+				placeholder: 'e.g. relevance',
 				description: 'Sort by recent (default) or relevance. YouTube only.',
 			},
 			{
@@ -34,7 +34,7 @@ export const fields: INodeProperties[] = [
 				name: 'q',
 				type: 'string',
 				default: '',
-				placeholder: 'great video',
+				placeholder: 'e.g. great video',
 				description: 'Only comments that contain this text. YouTube only.',
 			},
 		],
@@ -52,7 +52,7 @@ export const fields: INodeProperties[] = [
 				name: 'sort_order',
 				type: 'string',
 				default: '',
-				placeholder: 'desc',
+				placeholder: 'e.g. desc',
 				description:
 					'Order by publish date: desc for the newest first (default) or asc for the oldest first',
 			},
@@ -72,7 +72,7 @@ export const fields: INodeProperties[] = [
 				type: 'json',
 				default: '',
 				description:
-					"One image, video, audio or file to send instead of text. The platform does not take both, so set Text to the expression {{ '' }} and leave out Buttons.",
+					"One image, video, audio or file to send instead of text. The platform does not take both, so set 'Text' to the expression {{ '' }} and leave out 'Buttons'.",
 				hint: 'Example: {"source":"https://cdn.example.com/guide.pdf","source_type":"url","type":"file"}',
 			},
 			{
@@ -99,7 +99,7 @@ export const fields: INodeProperties[] = [
 				type: 'json',
 				default: '',
 				description:
-					'One image to send with the reply. Works when capabilities.can_reply_with_media of the comment is true.',
+					'One image to send with the reply. The Get Many operation shows whether a comment accepts one, in capabilities.can_reply_with_media.',
 				hint: 'Example: {"source":"550e8400-e29b-41d4-a716-446655440000","source_type":"media_id","type":"image"}',
 			},
 		],

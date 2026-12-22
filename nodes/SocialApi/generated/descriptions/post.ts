@@ -5,7 +5,7 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'Get Metrics for Several Posts',
 		value: 'getBatchPostMetrics',
-		action: 'Get metrics for several posts',
+		action: 'Get the metrics of several posts',
 		description: 'Get the engagement metrics of up to 20 published posts at once',
 	},
 	{
@@ -34,7 +34,7 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['post'], operation: ['importPosts'] } },
 		default: 'data',
 		description:
-			'Name of the binary field that holds the CSV file, up to 5 MB. Its columns are text, title, account_ids, scheduled_at, visibility, first_comment, platform_data and board_id, in this order. Only text is required, and account_ids is separated by |.',
+			'Name of the binary field that holds the CSV file, up to 5 MB. Its columns are text, title, account_ids, scheduled_at, visibility, first_comment, platform_data and board_id, in this order. Only text is required. Put | between several account_ids.',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -45,15 +45,15 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['post'], operation: ['importPosts'] } },
 		options: [
 			{
-				displayName: 'Dry Run',
+				displayName: 'Check Only',
 				name: 'dry_run',
 				type: 'options',
 				options: [
-					{ name: 'True', value: 'true' },
-					{ name: 'False', value: 'false' },
+					{ name: 'Yes', value: 'true' },
+					{ name: 'No', value: 'false' },
 				],
 				default: 'true',
-				description: 'Choose True to check the file without creating posts',
+				description: 'Choose Yes to check the file without creating posts',
 			},
 		],
 	},
@@ -66,16 +66,25 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['post'], operation: ['create'] } },
 		options: [
 			{
+				displayName: 'Delay Between Targets',
+				name: 'stagger',
+				type: 'json',
+				default: '',
+				description:
+					"Publish to the targets one after another, with a random delay between the two limits, in seconds. Needs 'Schedule At' or 'Publish Now'.",
+				hint: 'Example: {"max_seconds":300,"min_seconds":60}',
+			},
+			{
 				displayName: 'Media',
 				name: 'media',
 				type: 'json',
 				default: '',
 				description:
-					'Images, videos or files in order. The source of each is a media ID, a public URL or a platform attachment ID. When you set this, Media IDs is ignored.',
+					"Images, videos or files in order. The source of each is a media ID, a public URL or a platform attachment ID. When you set this, 'Media IDs' is ignored.",
 				hint: 'Example: [{"source":"550e8400-e29b-41d4-a716-446655440000","source_type":"media_id","type":"image"}]',
 			},
 			{
-				displayName: 'Platform Data',
+				displayName: 'Platform Settings',
 				name: 'platform_data',
 				type: 'json',
 				default: '',
@@ -83,21 +92,12 @@ export const fields: INodeProperties[] = [
 				hint: 'Example: {"instagram":{"content_type":"feed"}}',
 			},
 			{
-				displayName: 'Segments',
+				displayName: 'Thread Posts',
 				name: 'segments',
 				type: 'json',
 				default: '',
 				description: 'More posts that follow this one as a thread on X',
 				hint: 'Example: [{"text":"Second post of the thread"}]',
-			},
-			{
-				displayName: 'Stagger',
-				name: 'stagger',
-				type: 'json',
-				default: '',
-				description:
-					'Publish to the targets one after another, with a random delay between the two limits, in seconds. Needs Schedule At or Publish Now.',
-				hint: 'Example: {"max_seconds":300,"min_seconds":60}',
 			},
 		],
 	},
@@ -151,7 +151,7 @@ export const fields: INodeProperties[] = [
 				hint: 'Example: [{"source":"550e8400-e29b-41d4-a716-446655440000","source_type":"media_id","type":"image"}]',
 			},
 			{
-				displayName: 'Platform Data',
+				displayName: 'Platform Settings',
 				name: 'platform_data',
 				type: 'json',
 				default: '',
@@ -159,7 +159,16 @@ export const fields: INodeProperties[] = [
 				hint: 'Example: {"instagram":{"content_type":"feed"}}',
 			},
 			{
-				displayName: 'Segments',
+				displayName: 'Targets',
+				name: 'targets',
+				type: 'json',
+				default: '',
+				description:
+					'Accounts to publish to. Each can have its own text, media and settings. This replaces all the current ones.',
+				hint: 'Example: [{"account_id":"acc_01HZ9X3Q4R5M6N7P8V2K0W1J","text":"Text for this account"}]',
+			},
+			{
+				displayName: 'Thread Posts',
 				name: 'segments',
 				type: 'json',
 				default: '',
@@ -167,19 +176,11 @@ export const fields: INodeProperties[] = [
 				hint: 'Example: [{"text":"Second post of the thread"}]',
 			},
 			{
-				displayName: 'Targets',
-				name: 'targets',
-				type: 'json',
-				default: '',
-				description: 'Accounts to publish to. Each can have its own text, media and settings.',
-				hint: 'Example: [{"account_id":"acc_01HZ9X3Q4R5M6N7P8V2K0W1J","text":"Text for this account"}]',
-			},
-			{
 				displayName: 'Title',
 				name: 'title',
 				type: 'string',
 				default: '',
-				placeholder: 'Updated Title',
+				placeholder: 'e.g. Updated Title',
 				description: 'New title',
 			},
 			{
@@ -190,7 +191,7 @@ export const fields: INodeProperties[] = [
 					{ name: 'Public', value: 'public' },
 					{ name: 'Private', value: 'private' },
 					{ name: 'Connections Only', value: 'connections_only' },
-					{ name: 'Logged In', value: 'logged_in' },
+					{ name: 'Logged-In Users Only', value: 'logged_in' },
 				],
 				default: 'public',
 				description: 'Who can see the post. Not every platform supports every value.',
@@ -219,11 +220,11 @@ export const fields: INodeProperties[] = [
 				type: 'json',
 				default: '',
 				description:
-					'Images, videos or files in order. The source of each is a media ID, a public URL or a platform attachment ID. When you set this, Media IDs is ignored.',
+					"Images, videos or files in order. The source of each is a media ID, a public URL or a platform attachment ID. When you set this, 'Media IDs' is ignored.",
 				hint: 'Example: [{"source":"550e8400-e29b-41d4-a716-446655440000","source_type":"media_id","type":"image"}]',
 			},
 			{
-				displayName: 'Platform Data',
+				displayName: 'Platform Settings',
 				name: 'platform_data',
 				type: 'json',
 				default: '',
@@ -238,8 +239,8 @@ export const fields: INodeProperties[] = [
 					{ name: 'App Store Connect', value: 'app_store_connect' },
 					{ name: 'Bluesky', value: 'bluesky' },
 					{ name: 'Facebook', value: 'facebook' },
-					{ name: 'Google', value: 'google' },
 					{ name: 'Google Ads', value: 'google_ads' },
+					{ name: 'Google Business Profile', value: 'google' },
 					{ name: 'Instagram', value: 'instagram' },
 					{ name: 'Instagram (Facebook Login)', value: 'instagram_fb' },
 					{ name: 'LinkedIn', value: 'linkedin' },
@@ -267,7 +268,7 @@ export const fields: INodeProperties[] = [
 					'Time to check. It must be in the future and within the limits of the platform.',
 			},
 			{
-				displayName: 'Segments',
+				displayName: 'Thread Posts',
 				name: 'segments',
 				type: 'json',
 				default: '',

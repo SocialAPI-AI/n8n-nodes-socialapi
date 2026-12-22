@@ -1,6 +1,6 @@
 # n8n-nodes-socialapi
 
-[n8n](https://n8n.io) community nodes for [SocialAPI.ai](https://social-api.ai). Manage social accounts, publish posts, work the unified inbox (comments, DMs, reviews, mentions), and trigger workflows on real-time events.
+[n8n](https://n8n.io) community nodes for [SocialAPI.ai](https://social-api.ai). Manage social accounts, publish posts, work the unified inbox (comments, DMs, reviews, mentions), read analytics, and start workflows on real-time events.
 
 ## Installation
 
@@ -13,13 +13,25 @@ Install from inside n8n:
 
 The **SocialAPI** action node and the **SocialAPI Trigger** node will appear in your node panel after installation.
 
-## Credential setup
+## Authentication
 
 1. Log in to [SocialAPI.ai](https://social-api.ai) and open **Settings > API Keys**.
 2. Click **Create key**. Your key starts with `sapi_key_`. Copy it now (it is shown only once).
 3. In n8n, open **Credentials** and create a new **SocialAPI API** credential.
 4. Paste your key into **API Key** and leave **Base URL** at the default (`https://api.social-api.ai`).
-5. Click **Test** to verify the credential hits your account.
+5. Click **Save**. n8n tests the key against your account.
+
+## Usage
+
+1. Add a **SocialAPI** node to a workflow and select your credential.
+2. Choose a **Resource**, then an **Operation**. The [reference](#resource-and-operation-reference) lists them all.
+3. Fill in the required fields. The other fields are under **Additional Fields**, **More Fields** or **Filters**.
+
+Most operations need an **Account ID**. **Account > Get Many** lists your connected accounts with their IDs.
+
+A list operation returns one item per result. Turn on **Return All** to get every page, or set a **Limit**.
+
+To start a workflow when something happens, such as a new comment, use the [SocialAPI Trigger](#socialapi-trigger) node.
 
 ## Resource and operation reference
 
@@ -140,13 +152,13 @@ Some operations in the tables above also have optional fields from the spec, und
 
 | Operation | Description |
 |---|---|
-| Create Pinterest Board | Creates a board on Pinterest and returns it |
-| Delete Pinterest Board | Deletes the board on Pinterest along with every pin saved to it |
+| Create Pinterest Board | Create a board on Pinterest |
+| Delete Pinterest Board | Delete a board on Pinterest, along with every pin saved to it |
 | Get Creator Info | Get the settings that a TikTok post needs, such as the allowed privacy levels and whether the account can post now. TikTok only. |
-| Get Pinterest Account Summary | Returns the connected Pinterest account's public profile counts: followers, pins, boards, and monthly views |
+| Get Pinterest Account Summary | Get the public figures of a Pinterest account: followers, pins, boards and monthly views |
 | Get Post Sync Status | Check whether a post sync is running for an account, and when its posts were last refreshed |
-| List Pinterest Boards | Returns the boards for a connected Pinterest account |
-| List Pinterest Pins | Returns the connected Pinterest account's pins |
+| List Pinterest Boards | List the boards of a Pinterest account |
+| List Pinterest Pins | List the pins of a Pinterest account |
 | Sync Posts | Refresh the posts of an account, so that new posts appear and engagement counts update. It runs in the background: check it with Get Post Sync Status. |
 | Update Pinterest Board | Change the name, description or privacy of a Pinterest board |
 
@@ -154,46 +166,46 @@ Some operations in the tables above also have optional fields from the spec, und
 
 | Operation | Description |
 |---|---|
-| Get Account Analytics History | Get the daily history of an account: followers, platform insights, audience demographics and inbox activity |
-| Get Analytics Overview | Get totals for the posts published in a period, compared with the period before, with breakdowns, top posts and best hours |
+| Get Account History | Get the daily history of an account: followers, platform insights, audience demographics and inbox activity |
 | Get Best Times to Post | See on which weekdays and hours the posts of an account did best over the last 90 days, or less if your plan keeps less. It needs at least 10 posts. |
-| Get Brand Analytics History | Get the daily history of a brand, added up over its accounts and pages |
-| Get Post Analytics History | Get the daily history of a published post, to see how its figures grew. For the current figures, use Post &gt; Get Metrics. |
+| Get Brand History | Get the daily history of a brand, added up over its accounts and pages |
+| Get Overview | Get totals for the posts published in a period, compared with the period before, with breakdowns, top posts and best hours |
+| Get Post History | Get the daily history of a published post, to see how its figures grew. For the current figures, use Post &gt; Get Metrics. |
+
+#### Analytics Export
+
+| Operation | Description |
+|---|---|
+| Create | Start an export of the analytics of an account. It runs in the background: check it with Get. |
+| Get | Get the progress of an export and, once it is completed, the links to the Excel file and the report |
+| Get Many | List your 50 most recent exports |
+| Get Videos | Get the videos of a completed export with their metrics and, if the export includes them, transcripts and AI summaries |
 
 #### Automation
 
 | Operation | Description |
 |---|---|
-| Create an Automation | Create an Automation that answers matching comments or DMs on an Instagram or Facebook account, without a workflow. Each action costs the same credits as when you call it from a workflow. |
-| Delete an Automation | Deletes an Automation and its run history |
-| Get an Automation | Returns one Automation with its fired, sent and failed counts |
-| List Automation Runs | Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action |
-| List Automations | Lists your Automations, newest first |
-| Update an Automation | Change, pause or resume an Automation. Fields that you leave out stay as they are. |
+| Create | Create an Automation that answers matching comments or direct messages on an Instagram or Facebook account, without a workflow. Each action costs the same credits as when you call it from a workflow. |
+| Delete | Delete an Automation and its run history. Buttons that it already sent stop working. |
+| Get | Get one Automation with its number of runs, sent actions and failed actions |
+| Get Many | List your Automations, newest first |
+| List Runs | List the runs of an Automation in the last 30 days, newest first, with the result of each action |
+| Update | Change, pause or resume an Automation. Fields that you leave out stay as they are. |
 
 #### Conversation
 
 | Operation | Description |
 |---|---|
-| Create a Saved Reply | Save a reply under a title, so that you can use it again |
-| Delete a Saved Reply | Deletes a saved reply |
+| Create Saved Reply | Save a reply under a title, so that you can use it again |
+| Delete Saved Reply | Delete a saved reply. Messages that you already sent with its text stay as they are. |
 | Download Inbox Media | Download an attachment that you received on WhatsApp or Telegram, or one that you sent with a media ID |
-| Get Sync Status | Check whether an inbox sync is running, and when the last one finished |
-| List Saved Replies | Lists your saved replies, sorted by title |
-| React to a Message | Add an emoji reaction to a message, or replace the one you added |
-| Remove a Reaction From a Message | Removes the account's emoji reaction from a message |
-| Sync Inbox | Refresh the inbox of an account from the platform. It runs in the background: check it with Get Sync Status. |
-| Unsend a Message | Delete a message you sent, for you and for the other person. Works when capabilities.unsend of the conversation is true. |
-| Update a Saved Reply | Change the title or the text of a saved reply |
-
-#### Export
-
-| Operation | Description |
-|---|---|
-| Create Analytics Export | Start an export of the analytics of an account. It runs in the background: check it with Get Export. |
-| Get Export | Get the progress of an export and, once it is completed, the links to the Excel file and the report |
-| Get Export Videos | Returns the video data for a completed export, including metrics and optional AI-enriched fields (transcript, vision summary) |
-| List Analytics Exports | List your 50 most recent exports |
+| Get Inbox Sync Status | Check whether an inbox sync is running, and when the last one finished |
+| List Saved Replies | List your saved replies, sorted by title |
+| React to Message | Add an emoji reaction to a message, or replace the one you added |
+| Remove Reaction | Remove the emoji reaction of an account from a message |
+| Sync Inbox | Refresh the inbox of an account from the platform. It runs in the background: check it with Get Inbox Sync Status. |
+| Unsend Message | Delete a message you sent, for you and for the other person. Not every platform allows it, and some only for a limited time. |
+| Update Saved Reply | Change the title or the text of a saved reply |
 
 #### Facebook
 
@@ -208,15 +220,15 @@ Some operations in the tables above also have optional fields from the spec, und
 |---|---|
 | Add Action Link | Add a button for bookings, reservations or orders to the profile of a location |
 | Add Media | Add a photo or video to the profile of a location |
-| Get Food Menus | Returns the location's menus with their sections, dishes, prices and dish details |
+| Get Food Menus | Get the menus of a location with their sections, dishes and prices |
 | Get Media Item | Get one photo or video from the profile of a location |
 | Get Performance Metrics | Get daily figures for a location, such as views on Google Search and Maps, calls, requests for directions and website clicks |
 | Invite Manager | Invite a person by email to manage the profile. The account must be connected with the Google login of an owner. |
 | List Action Link Types | List the kinds of action link that Google accepts for a location |
-| List Action Links | Returns the booking, reservation and ordering links shown as buttons on the location's profile |
+| List Action Links | List the booking, reservation and ordering links shown as buttons on the profile of a location |
 | List Attributes | List the attributes set on a location, such as outdoor seating or accepted payment methods |
 | List Available Attributes | List every attribute that a location can have, with its type and accepted values |
-| List Managers | Returns everyone with access to the profile: owners, managers and pending invitations |
+| List Managers | List everyone with access to the profile: owners, managers and pending invitations |
 | List Media | List the photos and videos on the profile of a location |
 | List Search Keywords | List what people searched for before they saw the location, by month. For a rare keyword, Google gives an upper limit instead of the count. |
 | Remove Action Link | Delete an action link. Links that another provider added cannot be deleted. |
@@ -242,7 +254,7 @@ Some operations in the tables above also have optional fields from the spec, und
 
 | Operation | Description |
 |---|---|
-| Get Insights | Returns the follower count plus per-post performance for a connected LinkedIn account |
+| Get Insights | Get the follower count of a LinkedIn account and the performance of its recent posts |
 
 #### Post
 
@@ -255,11 +267,11 @@ Some operations in the tables above also have optional fields from the spec, und
 
 | Operation | Description |
 |---|---|
-| Create a Queue | Create a weekly list of posting times for a Brand. A Brand can have up to 20 Queues. |
-| Delete a Queue | Delete a Queue. Its posts keep their scheduled times. |
-| Get a Queue | Get one Queue with its posting times |
-| Preview a Queue's Next Times | List the next free times of a Queue, soonest first |
-| Update a Queue | Change, pause or resume a Queue. Fields that you leave out stay as they are. |
+| Create | Create a weekly list of posting times for a Brand. A Brand can have up to 20 Queues. |
+| Delete | Delete a Queue. Its posts keep their scheduled times. |
+| Get | Get one Queue with its posting times |
+| Preview Next Times | List the next free times of a Queue, soonest first |
+| Update | Change, pause or resume a Queue. Fields that you leave out stay as they are. |
 
 #### Review
 
@@ -292,7 +304,7 @@ Some operations in the tables above also have optional fields from the spec, und
 | Deregister Phone Number | Release the phone number, so that you can use it with another provider. The account stays connected to SocialAPI. |
 | Get Business Profile | Get the public business profile that customers see in the chat |
 | Get Phone Number Status | Check whether a phone number is verified and registered with WhatsApp Business |
-| Get Template | Get one message template |
+| Get Template | Get one message template by its WhatsApp ID |
 | Register Phone Number | Register a verified phone number and set its 6-digit PIN. Keep the PIN: if you lose it, you wait 7 days before you can reset it. |
 | Request Verification Code | Ask WhatsApp to send a verification code to the phone number by SMS or voice call |
 | Update Business Profile | Change the public business profile. Fields that you leave out stay as they are. |
@@ -339,16 +351,20 @@ This workflow creates a post scheduled for a future date, targeting multiple con
 
 To publish immediately instead of scheduling, set **Publish Now** to `true` under Additional Fields and omit the Schedule At date.
 
-### 2. Auto-reply to new comments via the SocialAPI Trigger
+### 2. Reply to new Instagram comments
 
-This workflow listens for new comments and posts an automatic reply.
+This workflow answers each new comment on the posts of an Instagram account.
 
 1. Add a **SocialAPI Trigger** node. Select `comment.received` in the **Events** field.
-2. (Optional) Set **Account ID Filter** to limit the trigger to a specific connected account.
-3. Add an **IF** node. Check `{{ $json.data.is_reply }}` equals `false` to skip replies and avoid loops.
-4. On the `true` (non-reply) branch, add a **SocialAPI** node. Set **Resource** to `Comment` and **Operation** to `Reply`.
-5. Set **Inbox Post ID** to `{{ $json.data.post_id }}` and **Text** to your automated reply message.
-6. Activate the workflow. Each new top-level comment triggers an auto-reply.
+2. Set **Account ID Filter** to the ID of your Instagram account.
+3. Add an **IF** node that checks that `{{ $json.data.author.name }}` is not equal to your own username. This keeps the workflow from answering its own replies.
+4. On the `true` branch, add a **SocialAPI** node. Set **Resource** to `Comment` and **Operation** to `Reply`.
+5. Set these fields:
+   - **Account ID**: `{{ $json.data.account_id }}`
+   - **Inbox Post ID**: `{{ $json.data.platform_post_id }}`
+   - **Reply To Comment ID**: `{{ $json.data.id }}`
+   - **Text**: your reply
+6. Activate the workflow.
 
 Note: activating the workflow registers the webhook with SocialAPI. Your n8n instance must be publicly reachable for delivery to succeed.
 
@@ -356,7 +372,7 @@ Note: activating the workflow registers the webhook with SocialAPI. Your n8n ins
 
 This workflow uploads a video file (any size) to SocialAPI storage and then creates a post that includes the video.
 
-1. Add a **Read Binary File** node (or an **HTTP Request** node set to return binary data) to load your video file.
+1. Add an **HTTP Request** node with the response format **File**, or a **Read/Write Files from Disk** node, to load your video file.
 2. Add a **SocialAPI** node. Set **Resource** to `Media` and **Operation** to `Upload`.
    - Set **Source** to `Binary File` and **Input Binary Field** to `data` (or the binary property name from step 1).
    - The node runs the three-step presigned upload: it fetches a presigned URL, PUTs the file directly to storage, and then verifies the upload. The returned item includes a `media_id`.
@@ -366,6 +382,19 @@ This workflow uploads a video file (any size) to SocialAPI storage and then crea
 6. Under **Additional Fields**, set **Media IDs** to `{{ $json.media_id }}` (the ID returned by the Upload step).
 7. Set **Publish Now** to `true` to publish immediately, or set **Schedule At** to schedule it.
 8. Execute the workflow. The video is uploaded and the post is created with it attached.
+
+### 4. Send a weekly report of your posts
+
+This workflow compares the last 7 days with the 7 days before.
+
+1. Add a **Schedule Trigger** node that runs every Monday.
+2. Add a **SocialAPI** node. Set **Resource** to `Analytics` and **Operation** to `Get Overview`.
+3. Under **Additional Fields**, set **From** to `{{ $today.minus({ days: 7 }).toISODate() }}` and **To** to `{{ $today.minus({ days: 1 }).toISODate() }}`.
+4. Add a node that sends a message, such as **Slack** or **Gmail**, with this text:
+
+   ```text
+   {{ $json.totals.posts }} posts, {{ $json.totals.engagements }} engagements (the week before: {{ $json.previous.engagements }})
+   ```
 
 ## How the node follows the API
 
@@ -379,8 +408,10 @@ The operations under [More operations](#more-operations) and the fields under **
 
 ## Version history
 
-### 0.2.2
+### 0.3.0
 
+- New resources: Analytics, Analytics Export, Automation, Facebook, Google Business Profile, Instagram, LinkedIn, Threads, TikTok and YouTube.
+- More operations for Account, Conversation, Post, Queue, Review and WhatsApp, and more optional fields under **More Fields**. See [More operations](#more-operations).
 - The trigger checks the current SocialAPI signature, which covers the time the event was sent. It accepts the older signature only when the request does not carry the current one.
 - Active workflows keep running after the update. The exception is a trigger without a stored signing secret: it answers `401` and starts no workflow until you activate the workflow again or restart n8n, which registers a new webhook.
 - The SocialAPI node encodes IDs before it puts them in a request path. Enter each ID exactly as SocialAPI returns it. If your workflow encodes IDs itself, remove that step.

@@ -92,8 +92,7 @@ export const fields: INodeProperties[] = [
 				type: 'json',
 				default: '',
 				description:
-					"Ask the person to follow the account, and send the link once they do. It takes keywords, opening_texts, button_title, not_following_texts, retry_button_title and link_texts, all required. Instagram with the comment trigger only. Use this or 'Steps', not both.",
-				hint: 'Example: {"keywords":["link"],"button_title":"Get the link","link_texts":["https://example.com"]}',
+					'Ask the person to follow the account, and send the link once they do. Instagram with the comment trigger only. Use this or \'Steps\', not both. Every key in this example is required: {"keywords":["link"],"opening_texts":["Tap below to get the link"],"button_title":"Get the link","not_following_texts":["Follow us first and tap again"],"retry_button_title":"I followed","link_texts":["Here you go: https://example.com"]}.',
 			},
 			{
 				displayName: 'Once per Person',

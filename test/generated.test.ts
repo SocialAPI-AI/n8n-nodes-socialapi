@@ -71,6 +71,38 @@ async function run(
 
 const url = (path: string) => `https://api.test/v1${path}`;
 
+type Field = { name: string; description?: string; schema?: IDataObject };
+type Operation = {
+	parameters?: Field[];
+	requestBody?: { content: Record<string, { schema: { $ref: string } }> };
+};
+
+/** What the spec says about the inputs of an operation. */
+const fieldsOf = (action: string) => {
+	const parts = [generatedOperations[action], ...(moreFields[action] ?? [])].filter(Boolean);
+	return parts.flatMap(({ method, path }) => {
+		const op: Operation = spec.paths[path][method.toLowerCase()];
+		const [body] = Object.values(op.requestBody?.content ?? {});
+		const name = body?.schema.$ref?.split('/').pop() as string;
+		const inBody = Object.entries<Field>(spec.components.schemas[name]?.properties ?? {});
+		return [
+			...(op.parameters ?? []),
+			...inBody.map(([key, schema]) => ({
+				name: key,
+				description: schema.description,
+				schema: schema as unknown as IDataObject,
+			})),
+		];
+	});
+};
+
+/** Every generated input of the node, also those inside a collection, with its operation. */
+const generatedInputs = generatedProperties.flatMap((p) => {
+	const { resource, operation } = p.displayOptions!.show!;
+	const own = p.type === 'collection' ? (p.options as INodeProperties[]) : [p];
+	return own.map((f) => ({ action: `${resource![0]}.${operation![0]}`, f }));
+});
+
 describe('coverage of the API', () => {
 	const key = (method: string, path: string) =>
 		`${method.toUpperCase()} ${path.replace(/\{\w+\}/g, '{}').replace(/(.)\/$/, '$1')}`;
@@ -111,11 +143,6 @@ describe('coverage of the API', () => {
 	});
 
 	it('starts every number inside the range of the spec, or tells the user to set it', () => {
-		type Field = { name: string; description?: string; schema?: IDataObject };
-		type Operation = {
-			parameters?: Field[];
-			requestBody?: { content: Record<string, { schema: { $ref: string } }> };
-		};
 		// The range is in the schema, or only in the text: "1 to 365", "(1-100, default 20)", "max 50".
 		const rangeOf = ({ description = '', schema = {} }: Field) => {
 			const [, from, to] = description.match(/(\d+)(?: to |-|–)(\d+)/) ?? [];
@@ -124,41 +151,64 @@ describe('coverage of the API', () => {
 				Number,
 			);
 		};
-		const fieldsOf = (action: string) => {
-			const parts = [generatedOperations[action], ...(moreFields[action] ?? [])].filter(Boolean);
-			return parts.flatMap(({ method, path }) => {
-				const op: Operation = spec.paths[path][method.toLowerCase()];
-				const [body] = Object.values(op.requestBody?.content ?? {});
-				const name = body?.schema.$ref?.split('/').pop() as string;
-				const inBody = Object.entries<Field>(spec.components.schemas[name]?.properties ?? {});
-				return [
-					...(op.parameters ?? []),
-					...inBody.map(([key, schema]) => ({
-						name: key,
-						description: schema.description,
-						schema: schema as unknown as IDataObject,
-					})),
-				];
+		const checked = generatedInputs
+			.filter(({ f }) => f.type === 'number' && !f.typeOptions?.multipleValues)
+			.map(({ action, f }) => {
+				const [min, max] = rangeOf(fieldsOf(action).find((s) => s.name === f.name)!);
+				const start = f.default as number;
+				const inRange = start >= min && start <= max && (start !== 0 || min === 0);
+				return {
+					field: `${action}.${f.name}`,
+					fine: inRange || /Set a value/.test(f.description!),
+				};
 			});
-		};
-		const checked = generatedProperties.flatMap((p) => {
-			const { resource, operation } = p.displayOptions!.show!;
-			const own = p.type === 'collection' ? (p.options as INodeProperties[]) : [p];
-			return own
-				.filter((f) => f.type === 'number' && !f.typeOptions?.multipleValues)
-				.map((f) => {
-					const action = `${resource![0]}.${operation![0]}`;
-					const [min, max] = rangeOf(fieldsOf(action).find((s) => s.name === f.name)!);
-					const start = f.default as number;
-					const inRange = start >= min && start <= max && (start !== 0 || min === 0);
-					return {
-						field: `${action}.${f.name}`,
-						fine: inRange || /Set a value/.test(f.description!),
-					};
-				});
-		});
 		expect(checked.length).toBeGreaterThan(5);
 		expect(checked.filter((c) => !c.fine)).toEqual([]);
+	});
+
+	it('gives only JSON examples that have every required key', () => {
+		type Schema = {
+			$ref?: string;
+			allOf?: Schema[];
+			required?: string[];
+			properties?: Record<string, Schema>;
+			items?: Schema;
+		};
+		const missing = (schema: Schema, value: unknown, at: string): string[] => {
+			if (schema.$ref) {
+				return missing(spec.components.schemas[schema.$ref.split('/').pop()!], value, at);
+			}
+			if (Array.isArray(value)) {
+				return value.flatMap((v, i) => missing(schema.items ?? {}, v, `${at}[${i}]`));
+			}
+			if (typeof value !== 'object' || value === null) return [];
+			const { allOf = [], required = [], properties = {} } = schema;
+			return [
+				...allOf.flatMap((part) => missing(part, value, at)),
+				...required.filter((key) => !(key in value)).map((key) => `${at}.${key}`),
+				...Object.entries(value).flatMap(([key, v]) =>
+					missing(properties[key] ?? {}, v, `${at}.${key}`),
+				),
+			];
+		};
+		const examples = generatedInputs
+			.filter(({ f }) => f.type === 'json')
+			.flatMap(({ action, f }) =>
+				[f.hint, f.description]
+					.map((text) => text?.match(/: ([[{].*[\]}])\.?$/)?.[1])
+					.filter((json) => json !== undefined)
+					.map((json) => ({ action, f, value: JSON.parse(json!) })),
+			);
+		expect(examples.length).toBeGreaterThan(30);
+		expect(
+			examples.flatMap(({ action, f, value }) =>
+				missing(
+					fieldsOf(action).find((s) => s.name === f.name)!.schema as Schema,
+					value,
+					`${action}.${f.name}`,
+				),
+			),
+		).toEqual([]);
 	});
 
 	it('leaves out the ads operations', () => {

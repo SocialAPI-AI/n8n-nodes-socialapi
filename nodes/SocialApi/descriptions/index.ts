@@ -9,6 +9,7 @@ import { brandFields } from './brand';
 import { mediaFields } from './media';
 import { queueFields } from './queue';
 import { whatsappFields } from './whatsapp';
+import { withGenerated } from './generated';
 
 export const resourceProperty: INodeProperties = {
 	displayName: 'Resource',
@@ -30,7 +31,7 @@ export const resourceProperty: INodeProperties = {
 	default: 'post',
 };
 
-export const allFields: INodeProperties[] = [
+export const allFields: INodeProperties[] = withGenerated([
 	resourceProperty,
 	...accountFields,
 	...postFields,
@@ -42,4 +43,4 @@ export const allFields: INodeProperties[] = [
 	...mediaFields,
 	...queueFields,
 	...whatsappFields,
-];
+]);

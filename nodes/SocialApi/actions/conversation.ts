@@ -36,6 +36,18 @@ export async function execute(
 					text: this.getNodeParameter('text', i),
 				}),
 			);
+		case 'senderAction':
+			return wrap(
+				await apiRequest.call(
+					this,
+					'POST',
+					`/inbox/conversations/${encodePathPart(id)}/sender-action`,
+					{
+						account_id: this.getNodeParameter('account_id', i),
+						action: this.getNodeParameter('senderAction', i),
+					},
+				),
+			);
 		case 'markRead':
 			return wrap(
 				await apiRequest.call(this, 'POST', `/inbox/conversations/${encodePathPart(id)}/read`),

@@ -275,6 +275,19 @@
       ]
     },
     {
+      "action": "conversation.senderAction",
+      "method": "POST",
+      "path": "/inbox/conversations/{conversationId}/sender-action",
+      "always": [
+        "account_id",
+        "action"
+      ],
+      "sends": [
+        "account_id",
+        "action"
+      ]
+    },
+    {
       "action": "conversation.update",
       "method": "PATCH",
       "path": "/inbox/conversations/{conversationId}",

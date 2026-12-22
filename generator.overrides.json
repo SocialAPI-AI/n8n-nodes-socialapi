@@ -1,0 +1,886 @@
+{
+	"resources": {
+		"Accounts": { "value": "account", "name": "Account" },
+		"Analytics": { "value": "analytics", "name": "Analytics" },
+		"Automations": { "value": "automation", "name": "Automation" },
+		"Brands": { "value": "brand", "name": "Brand" },
+		"Exports": { "value": "export", "name": "Export" },
+		"Facebook": { "value": "facebook", "name": "Facebook" },
+		"Google": { "value": "google", "name": "Google Business Profile" },
+		"Inbox": { "value": "conversation", "name": "Conversation" },
+		"Inbox Comments": { "value": "comment", "name": "Comment" },
+		"Inbox Reviews": { "value": "review", "name": "Review" },
+		"Instagram": { "value": "instagram", "name": "Instagram" },
+		"LinkedIn": { "value": "linkedin", "name": "LinkedIn" },
+		"Media": { "value": "media", "name": "Media" },
+		"Mentions": { "value": "mention", "name": "Mention" },
+		"Posts": { "value": "post", "name": "Post" },
+		"Queues": { "value": "queue", "name": "Queue" },
+		"Threads": { "value": "threads", "name": "Threads" },
+		"TikTok": { "value": "tiktok", "name": "TikTok" },
+		"WhatsApp": { "value": "whatsapp", "name": "WhatsApp" },
+		"YouTube": { "value": "youtube", "name": "YouTube" }
+	},
+	"options": {
+		"1DAY": "1 Day",
+		"7DAY": "7 Days",
+		"30DAY": "30 Days",
+		"90DAY": "90 Days",
+		"AUTO": "Automotive",
+		"EDU": "Education",
+		"ENTERTAIN": "Entertainment",
+		"EVENT_PLAN": "Event Planning",
+		"GOVT": "Government",
+		"PROF_SERVICES": "Professional Services",
+		"instagram_fb": "Instagram (Facebook Login)",
+		"twitter": "X (Twitter)"
+	},
+	"fields": {
+		"dimension": {
+			"description": "Only this part of a breakdown, such as FR for an audience country. Metrics without a breakdown are then left out."
+		},
+		"from": { "description": "First day, as YYYY-MM-DD. Defaults to 29 days before the last day." },
+		"media": {
+			"description": "Images, videos or files in order. The source of each is a media ID, a public URL or a platform attachment ID. When you set this, Media IDs is ignored."
+		},
+		"metric": {
+			"description": "Metric names, one per entry. They are added to the ones in Metrics."
+		},
+		"metrics": {
+			"description": "Comma-separated metric names. Defaults to every metric that has data."
+		},
+		"platform_data": {
+			"description": "Settings for one platform only, under the name of that platform",
+			"example": "{\"instagram\":{\"content_type\":\"feed\"}}"
+		},
+		"segments": {
+			"description": "More posts that follow this one as a thread on X",
+			"example": "[{\"text\":\"Second post of the thread\"}]"
+		},
+		"to": { "description": "Last day, as YYYY-MM-DD. Defaults to today (UTC)." },
+		"tz": {
+			"label": "Timezone",
+			"description": "IANA timezone of the days and hours, such as Europe/Paris. Defaults to UTC."
+		}
+	},
+	"operations": {
+		"connectAccount": {
+			"fields": {
+				"brand_id": {
+					"description": "Brand to add the account to. Leave it empty to create a new brand."
+				},
+				"manager_email": {
+					"description": "Email address of a person to invite as a manager of the Google Business Profile once it is connected. Google only, and the Google login must be an owner of the profile. If the invitation fails, the account is still connected: read the result in manager_invite."
+				},
+				"metadata": {
+					"description": "Connection settings of some platforms. For TikTok, connection_type is business (the default) or creator. For LinkedIn, it is profile or organization, to offer only the member profile or only company Pages. Without it, LinkedIn offers both.",
+					"example": "{\"connection_type\":\"organization\"}"
+				},
+				"redirect_uri": {
+					"description": "HTTPS URL that the person returns to after they connect. If you registered redirect URIs in the SocialAPI dashboard, use one of them. Leave it empty to show the default success page."
+				},
+				"state": {
+					"description": "Text that comes back unchanged with the redirect, up to 512 characters"
+				}
+			}
+		},
+		"getAccountLimits": {
+			"fields": {
+				"page_id": {
+					"description": "Page or board that the posts_* values describe. Get the ID from Account > List Pages. Defaults to the default page of the account."
+				}
+			}
+		},
+		"createPinterestBoard": { "fields": { "privacy": { "description": "Who can see the board" } } },
+		"updatePinterestBoard": {
+			"description": "Change the name, description or privacy of a Pinterest board",
+			"fields": { "privacy": { "description": "Who can see the board" } }
+		},
+		"getCreatorInfo": {
+			"name": "Get Creator Info",
+			"action": "Get creator info before publishing",
+			"description": "Get the settings that a TikTok post needs, such as the allowed privacy levels and whether the account can post now. TikTok only."
+		},
+		"getAccountSyncStatus": {
+			"name": "Get Post Sync Status",
+			"action": "Get the post sync status of an account",
+			"description": "Check whether a post sync is running for an account, and when its posts were last refreshed"
+		},
+		"syncAccountPosts": {
+			"name": "Sync Posts",
+			"action": "Sync the posts of an account",
+			"description": "Refresh the posts of an account, so that new posts appear and engagement counts update. It runs in the background: check it with Get Post Sync Status."
+		},
+		"getAccountAnalytics": {
+			"description": "Get the daily history of an account: followers, platform insights, audience demographics and inbox activity",
+			"fields": { "page_id": { "description": "Only this page of a multi-page account" } }
+		},
+		"getAccountBestTimes": {
+			"description": "See on which weekdays and hours the posts of an account did best over the last 90 days, or less if your plan keeps less. It needs at least 10 posts."
+		},
+		"getAnalyticsOverview": {
+			"description": "Get totals for the posts published in a period, compared with the period before, with breakdowns, top posts and best hours",
+			"fields": {
+				"account_id": { "description": "Only this connected account" },
+				"brand_id": { "description": "Only this brand" },
+				"platform": { "description": "Only this platform" },
+				"sort": {
+					"description": "Order of the top posts: engagements (default), likes, comments, shares or views"
+				},
+				"to": { "description": "Last day, as YYYY-MM-DD. Defaults to today." }
+			}
+		},
+		"getBrandAnalytics": {
+			"description": "Get the daily history of a brand, added up over its accounts and pages"
+		},
+		"getPostAnalytics": {
+			"description": "Get the daily history of a published post, to see how its figures grew. For the current figures, use Post > Get Metrics.",
+			"fields": {
+				"post_id": {
+					"description": "SocialAPI ID of the post. A platform post ID does not work here."
+				}
+			}
+		},
+		"createAutomation": {
+			"description": "Create an Automation that answers matching comments or DMs on an Instagram or Facebook account, without a workflow. Each action costs the same credits as when you call it from a workflow.",
+			"fields": {
+				"account_id": { "description": "The connected Instagram or Facebook account" },
+				"follow_gate": {
+					"description": "Ask the person to follow the account, and send the link once they do. Instagram with the comment trigger only. Use this or Steps, not both."
+				},
+				"once_per_person": {
+					"description": "Whether to reach each person at most once. A run in which every action failed does not count."
+				},
+				"post_ids": {
+					"description": "Platform post IDs that a comment must be on, up to 100. Leave this out to cover every post. Comment trigger only."
+				},
+				"steps": {
+					"description": "What the Automation does. Each step has a key, optional filters and a list of actions, and the first step has the key start.",
+					"example": "[{\"key\":\"start\",\"actions\":[{\"type\":\"private_reply\",\"private_reply\":{\"texts\":[\"Hello!\"]}}]}]"
+				},
+				"trigger": {
+					"description": "What starts the Automation: a comment on a post or a direct message"
+				}
+			}
+		},
+		"listAutomationFirings": {
+			"name": "List Automation Runs",
+			"action": "List the runs of an Automation"
+		},
+		"updateAutomation": {
+			"description": "Change, pause or resume an Automation. Fields that you leave out stay as they are.",
+			"fields": {
+				"once_per_person": { "description": "Whether to reach each person at most once" },
+				"post_ids": {
+					"description": "Platform post IDs that a comment must be on, up to 100. An empty list covers every post. Comment trigger only."
+				},
+				"status": { "description": "Pause the Automation, or make it active again" },
+				"steps": {
+					"description": "What the Automation does. This replaces the whole list of steps.",
+					"example": "[{\"key\":\"start\",\"actions\":[{\"type\":\"private_reply\",\"private_reply\":{\"texts\":[\"Hello!\"]}}]}]"
+				}
+			}
+		},
+		"listComments": {
+			"fields": {
+				"moderation_status": {
+					"description": "Only comments with this status: published (default), held_for_review or likely_spam. YouTube only."
+				},
+				"order": { "description": "Sort by recent (default) or relevance. YouTube only." },
+				"q": {
+					"label": "Search",
+					"description": "Only comments that contain this text. YouTube only."
+				}
+			}
+		},
+		"listCommentedPosts": {
+			"fields": {
+				"sort_order": {
+					"description": "Order by publish date: desc for the newest first (default) or asc for the oldest first"
+				}
+			}
+		},
+		"replyToComment": {
+			"fields": {
+				"attachment": {
+					"description": "One image to send with the reply. Works when capabilities.can_reply_with_media of the comment is true."
+				}
+			}
+		},
+		"sendPrivateReply": {
+			"fields": {
+				"attachment": {
+					"description": "One image, video, audio or file to send instead of text. The platform does not take both, so set Text to the expression {{ '' }} and leave out Buttons."
+				},
+				"buttons": { "description": "1 to 3 buttons to show below the text" }
+			}
+		},
+		"sendMessage": {
+			"fields": {
+				"attachments": {
+					"description": "Images, videos, audio or files to send, each as its own message",
+					"example": "[{\"type\":\"image\",\"source_type\":\"url\",\"source\":\"https://example.com/photo.jpg\"}]"
+				},
+				"buttons": {
+					"description": "1 to 3 buttons to show below the text. WhatsApp takes up to 3 postback buttons with different payloads, or one button that opens a URL."
+				},
+				"cards": {
+					"description": "Up to 10 cards that the person can swipe through",
+					"example": "[{\"title\":\"Product name\",\"subtitle\":\"Short text\",\"image_url\":\"https://example.com/p.jpg\"}]"
+				},
+				"list_button": {
+					"description": "Label of the button that opens the list, up to 20 characters. Required with List Sections."
+				},
+				"list_sections": {
+					"description": "List that opens from one button, with at most 10 rows over all sections. WhatsApp only, together with List Button.",
+					"example": "[{\"title\":\"Services\",\"rows\":[{\"id\":\"cut\",\"title\":\"Haircut\",\"description\":\"30 min\"}]}]"
+				},
+				"quick_replies": { "description": "Up to 13 ready answers to show above the keyboard" },
+				"reply_to_message_id": {
+					"description": "Message to reply to: its platform_id from List Messages. Works when capabilities.reply_to of the conversation is true."
+				},
+				"text_format": {
+					"description": "Plain sends the text exactly as written. Markers shows *bold*, _italic_ and ~strike~ as formatted text, when capabilities.text_formats of the conversation lists it."
+				}
+			}
+		},
+		"addMessageReaction": {
+			"description": "Add an emoji reaction to a message, or replace the one you added",
+			"fields": {
+				"account_id": { "description": "The connected account that reacts" },
+				"message_id": { "description": "Message to react to: its platform_id from List Messages" },
+				"reaction": {
+					"label": "Emoji",
+					"description": "The emoji itself. Some conversations accept only the ones in capabilities.reaction_emojis."
+				}
+			}
+		},
+		"removeMessageReaction": {
+			"fields": {
+				"message_id": {
+					"description": "Message that has the reaction: its platform_id from List Messages"
+				}
+			}
+		},
+		"unsendMessage": {
+			"description": "Delete a message you sent, for you and for the other person. Works when capabilities.unsend of the conversation is true.",
+			"fields": {
+				"message_id": { "description": "Message to delete: its platform_id from List Messages" }
+			}
+		},
+		"getInboxMedia": {
+			"name": "Download Inbox Media",
+			"action": "Download inbox media",
+			"description": "Download an attachment that you received on WhatsApp or Telegram, or one that you sent with a media ID"
+		},
+		"getInboxSyncStatus": {
+			"name": "Get Sync Status",
+			"action": "Get the sync status of an inbox",
+			"description": "Check whether an inbox sync is running, and when the last one finished",
+			"fields": {
+				"conversation_id": {
+					"description": "Check the sync of this conversation, not of the whole account"
+				}
+			}
+		},
+		"startInboxSync": {
+			"name": "Sync Inbox",
+			"action": "Sync the inbox of an account",
+			"description": "Refresh the inbox of an account from the platform. It runs in the background: check it with Get Sync Status.",
+			"fields": {
+				"account_id": { "description": "The connected account to refresh" },
+				"conversation_id": { "description": "Refresh only this conversation" }
+			}
+		},
+		"createSavedReply": {
+			"description": "Save a reply under a title, so that you can use it again",
+			"fields": {
+				"text": { "description": "The reply itself, up to 4096 characters. Line breaks are kept." },
+				"title": { "description": "Name to show in the list, up to 100 characters" }
+			}
+		},
+		"updateSavedReply": { "description": "Change the title or the text of a saved reply" },
+		"createExport": {
+			"description": "Start an export of the analytics of an account. It runs in the background: check it with Get Export.",
+			"fields": {
+				"include_transcript": {
+					"description": "Whether to add the transcript of each video. Some TikTok accounts do not support it."
+				},
+				"include_vision": {
+					"description": "Whether to add an AI summary of what each video shows. Some TikTok accounts do not support it."
+				}
+			}
+		},
+		"getExport": {
+			"name": "Get Export",
+			"action": "Get the status and result of an export",
+			"description": "Get the progress of an export and, once it is completed, the links to the Excel file and the report"
+		},
+		"listExports": {
+			"description": "List your 50 most recent exports",
+			"fields": {
+				"status": {
+					"description": "Only exports with this status: pending, processing, completed or failed"
+				}
+			}
+		},
+		"getFacebookDailyInsights": {
+			"name": "Get Daily Page Insights",
+			"description": "Get one row per day for a Page: followers, views, reach and post engagements",
+			"fields": {
+				"days": { "description": "Number of past days to return, 1 to 365. Defaults to 365." },
+				"page_id": {
+					"description": "Page to report on. Get the ID from Account > List Pages. Defaults to the default Page of the account."
+				}
+			}
+		},
+		"getFacebookPageSummary": {
+			"name": "Get Page Insights Summary",
+			"description": "Get the totals of a Page for the last 30 days: followers, views, reach, post engagements and net new followers",
+			"fields": {
+				"page_id": {
+					"description": "Page to report on. Get the ID from Account > List Pages. Defaults to the default Page of the account."
+				}
+			}
+		},
+		"createGooglePlaceActionLink": {
+			"name": "Add Action Link",
+			"action": "Add an action link to a location",
+			"description": "Add a button for bookings, reservations or orders to the profile of a location",
+			"fields": {
+				"is_preferred": {
+					"label": "Preferred",
+					"description": "Whether this link is the preferred one of its type"
+				},
+				"place_action_type": {
+					"required": true,
+					"description": "Kind of link, such as DINING_RESERVATION or FOOD_ORDERING. List Action Link Types shows the ones the location can offer."
+				},
+				"uri": { "required": true, "description": "Web page that the button opens" }
+			}
+		},
+		"updateGooglePlaceActionLink": {
+			"name": "Update Action Link",
+			"action": "Update an action link of a location",
+			"description": "Change an action link. Links that another provider added cannot be changed.",
+			"fields": {
+				"is_preferred": {
+					"label": "Preferred",
+					"description": "Whether this link is the preferred one of its type"
+				},
+				"link_id": { "description": "The ID from List Action Links" },
+				"place_action_type": {
+					"description": "Kind of link, such as DINING_RESERVATION or FOOD_ORDERING. List Action Link Types shows the ones the location can offer."
+				},
+				"uri": { "description": "Web page that the button opens" }
+			}
+		},
+		"deleteGooglePlaceActionLink": {
+			"name": "Remove Action Link",
+			"action": "Remove an action link from a location",
+			"description": "Delete an action link. Links that another provider added cannot be deleted.",
+			"fields": { "link_id": { "description": "The ID from List Action Links" } }
+		},
+		"listGooglePlaceActionLinks": {
+			"name": "List Action Links",
+			"action": "List the action links of a location"
+		},
+		"listGooglePlaceActionTypes": {
+			"name": "List Action Link Types",
+			"action": "List the action link types of a location",
+			"description": "List the kinds of action link that Google accepts for a location",
+			"fields": {
+				"language_code": {
+					"description": "Language of the display names, as a BCP 47 code. Defaults to English."
+				}
+			}
+		},
+		"createGoogleMedia": {
+			"name": "Add Media",
+			"action": "Add media to a location",
+			"description": "Add a photo or video to the profile of a location",
+			"fields": {
+				"category": { "description": "Where the photo or video belongs on the profile" },
+				"media": {
+					"description": "The photo or video, as a list with exactly one item. Its source is a media ID, a public URL or an ID from an upload to Google."
+				}
+			}
+		},
+		"getGoogleMedia": {
+			"name": "Get Media Item",
+			"action": "Get a media item of a location",
+			"description": "Get one photo or video from the profile of a location",
+			"fields": { "media_id": { "description": "The ID from List Media" } }
+		},
+		"listGoogleMedia": {
+			"name": "List Media",
+			"action": "List the media of a location",
+			"description": "List the photos and videos on the profile of a location",
+			"fields": {
+				"contributed": {
+					"label": "Customer Photos",
+					"description": "Whether to list the photos that customers added, instead of your own media"
+				}
+			}
+		},
+		"deleteGoogleMedia": {
+			"name": "Remove Media",
+			"action": "Remove media from a location",
+			"description": "Delete a photo or video that you added. Photos from customers cannot be deleted.",
+			"fields": { "media_id": { "description": "The ID from List Media" } }
+		},
+		"getGoogleFoodMenus": {
+			"name": "Get Food Menus",
+			"action": "Get the food menus of a location"
+		},
+		"updateGoogleFoodMenus": {
+			"name": "Replace Food Menus",
+			"action": "Replace the food menus of a location",
+			"description": "Replace every menu of a location, so send the full list each time",
+			"fields": {
+				"menus": {
+					"required": true,
+					"description": "The full list of menus. Each has sections, and each section has items with labels and attributes. An empty list removes them all.",
+					"example": "[{\"labels\":[{\"display_name\":\"Lunch\"}],\"sections\":[{\"labels\":[{\"display_name\":\"Pizza\"}],\"items\":[]}]}]"
+				}
+			}
+		},
+		"getGoogleInsights": {
+			"name": "Get Performance Metrics",
+			"action": "Get the performance metrics of a location",
+			"description": "Get daily figures for a location, such as views on Google Search and Maps, calls, requests for directions and website clicks",
+			"fields": {
+				"end_date": { "description": "Last day, as YYYY-MM-DD" },
+				"metric": {
+					"label": "Metrics",
+					"description": "Comma-separated metric names. Defaults to all of them."
+				},
+				"start_date": { "description": "First day, as YYYY-MM-DD" }
+			}
+		},
+		"listGoogleSearchKeywords": {
+			"name": "List Search Keywords",
+			"action": "List the search keywords of a location",
+			"description": "List what people searched for before they saw the location, by month. For a rare keyword, Google gives an upper limit instead of the count.",
+			"fields": {
+				"end_month": { "description": "Last month, as YYYY-MM" },
+				"start_month": { "description": "First month, as YYYY-MM" }
+			}
+		},
+		"addGoogleManager": {
+			"name": "Invite Manager",
+			"action": "Invite a manager to a location",
+			"description": "Invite a person by email to manage the profile. The account must be connected with the Google login of an owner."
+		},
+		"listGoogleManagers": { "name": "List Managers", "action": "List the managers of a location" },
+		"removeGoogleManager": {
+			"name": "Remove Manager",
+			"action": "Remove a manager from a location",
+			"description": "Remove the access of a person, or withdraw their invitation. Owners cannot be removed.",
+			"fields": { "manager_id": { "description": "The ID from List Managers" } }
+		},
+		"listGoogleAttributes": {
+			"name": "List Attributes",
+			"action": "List the attributes of a location",
+			"description": "List the attributes set on a location, such as outdoor seating or accepted payment methods"
+		},
+		"listGoogleAvailableAttributes": {
+			"name": "List Available Attributes",
+			"action": "List the attributes that a location accepts",
+			"description": "List every attribute that a location can have, with its type and accepted values"
+		},
+		"updateGoogleAttributes": {
+			"name": "Update Attributes",
+			"action": "Update the attributes of a location",
+			"description": "Set attributes of a location. The ones that you do not list stay as they are.",
+			"fields": {
+				"attributes": {
+					"description": "Attributes to set, each with the value field for its type: bool_value, enum_value, uri_values or repeated_enum_value. One without a value is removed. List Available Attributes shows the names and values."
+				}
+			}
+		},
+		"updateGoogleLocation": {
+			"name": "Update Location",
+			"action": "Update a location",
+			"description": "Change the public profile of a location. A field that you leave out stays as it is, and one that you send empty is cleared.",
+			"fields": {
+				"ad_phone": { "description": "Phone number to show in Google Ads extensions" },
+				"categories": {
+					"description": "Primary and additional categories. The additional ones replace the whole list."
+				},
+				"latlng": { "label": "Coordinates" },
+				"more_hours": {
+					"description": "Extra opening hours of one service, such as the drive-through"
+				},
+				"open_status": { "description": "One of OPEN, CLOSED_TEMPORARILY or CLOSED_PERMANENTLY" },
+				"phone_numbers": {
+					"description": "Primary and additional phone numbers. The additional ones replace the whole list."
+				},
+				"regular_hours": { "description": "Weekly opening hours" },
+				"service_area": {
+					"description": "Area that the business serves. The Google place IDs replace the whole list.",
+					"example": "{\"business_type\":\"CUSTOMER_LOCATION_ONLY\",\"place_ids\":[\"ChIJD7fiBh9u5kcRYJSMaMOCCwQ\"]}"
+				},
+				"service_items": {
+					"description": "Services that the location offers. This replaces the whole list, and an empty list removes them all.",
+					"example": "[{\"free_form_service_item\":{\"label\":{\"display_name\":\"Lock repair\"}}}]"
+				},
+				"special_hours": { "description": "Opening hours on certain dates, such as holidays" },
+				"title": { "description": "Name of the business" },
+				"validate_only": { "description": "Whether to only check the change, without applying it" },
+				"website_uri": { "label": "Website" }
+			}
+		},
+		"acceptInstagramCollab": {
+			"name": "Accept Collaboration Invite",
+			"description": "Accept an invite to a shared post, which then appears in the feed of this account. Invites expire after 14 days.",
+			"fields": {
+				"account_id": { "description": "The invited account, not the one that published the post" },
+				"media_id": { "description": "Instagram media ID of the post" }
+			}
+		},
+		"declineInstagramCollab": {
+			"name": "Decline Collaboration Invite",
+			"description": "Decline an invite to a shared post, which then stays out of the feed of this account",
+			"fields": {
+				"account_id": { "description": "The invited account, not the one that published the post" },
+				"media_id": { "description": "Instagram media ID of the post" }
+			}
+		},
+		"getInstagramAccountSummary": {
+			"name": "Get Account Summary",
+			"description": "Get the profile counts of an account and its totals for the last 30 days: reach, views, interactions, engaged accounts and net new followers"
+		},
+		"getInstagramParticipantProfile": {
+			"name": "Get Participant Profile",
+			"action": "Get the profile of an Instagram participant",
+			"description": "Get the Instagram profile of a person in a conversation, and whether you follow each other",
+			"fields": {
+				"participant_id": { "description": "Instagram ID of the person, from the conversation" }
+			}
+		},
+		"listInstagramCollaborators": {
+			"name": "List Collaborators",
+			"description": "List who was invited to a shared post, and whether they accepted",
+			"fields": {
+				"account_id": { "description": "The account that published the post" },
+				"media_id": { "description": "Instagram media ID of the post" }
+			}
+		},
+		"listInstagramStories": {
+			"name": "List Stories",
+			"description": "List the stories of an account that are live now"
+		},
+		"getLinkedinInsights": { "name": "Get Insights" },
+		"createPost": {
+			"fields": {
+				"stagger": {
+					"description": "Publish to the targets one after another, with a random delay between the two limits, in seconds. Needs Schedule At or Publish Now."
+				}
+			}
+		},
+		"updatePost": {
+			"fields": {
+				"first_comment": {
+					"description": "New text of the comment that is posted right after the post. Instagram, Facebook and YouTube only."
+				},
+				"hidden": { "description": "Whether to hide the post from the default list" },
+				"media": {
+					"description": "New images, videos or files, in order. The source of each is a media ID, a public URL or a platform attachment ID."
+				},
+				"targets": {
+					"description": "Accounts to publish to. Each can have its own text, media and settings.",
+					"example": "[{\"account_id\":\"acc_01HZ9X3Q4R5M6N7P8V2K0W1J\",\"text\":\"Text for this account\"}]"
+				},
+				"title": { "description": "New title" },
+				"visibility": {
+					"description": "Who can see the post. Not every platform supports every value."
+				}
+			}
+		},
+		"validatePost": {
+			"fields": {
+				"account_ids": { "description": "Connected accounts to check the post for" },
+				"platforms": { "description": "Platforms to check the post for" },
+				"scheduled_at": {
+					"label": "Schedule At",
+					"description": "Time to check. It must be in the future and within the limits of the platform."
+				}
+			}
+		},
+		"getPlatformConstraints": {
+			"fields": { "platform": { "description": "Only the constraints of this platform" } }
+		},
+		"importPosts": {
+			"name": "Import From CSV",
+			"action": "Import posts from a CSV file",
+			"description": "Create several posts from a CSV file",
+			"fields": {
+				"dry_run": { "description": "Choose True to check the file without creating posts" },
+				"file": {
+					"description": "Name of the binary field that holds the CSV file, up to 5 MB. Its columns are text, title, account_ids, scheduled_at, visibility, first_comment, platform_data and board_id, in this order. Only text is required, and account_ids is separated by |."
+				}
+			}
+		},
+		"getBatchPostMetrics": {
+			"description": "Get the engagement metrics of up to 20 published posts at once",
+			"fields": {
+				"post_ids": {
+					"description": "Comma-separated post IDs, at most 20. SocialAPI IDs and platform IDs both work."
+				}
+			}
+		},
+		"createQueue": {
+			"description": "Create a weekly list of posting times for a Brand. A Brand can have up to 20 Queues.",
+			"fields": {
+				"active": {
+					"description": "Whether the Queue takes posts. Turn it off to create the Queue paused."
+				},
+				"brand_id": { "description": "Brand to create the Queue for" },
+				"name": { "description": "Name of the Queue" },
+				"slots": {
+					"description": "Weekly posting times, 1 to 100. Each has a day, as an English weekday in lowercase, and a time, as HH:MM in the timezone of the Queue."
+				},
+				"timezone": { "description": "IANA timezone of the posting times" }
+			}
+		},
+		"deleteQueue": { "description": "Delete a Queue. Its posts keep their scheduled times." },
+		"getQueue": { "description": "Get one Queue with its posting times" },
+		"previewQueue": { "description": "List the next free times of a Queue, soonest first" },
+		"updateQueue": {
+			"description": "Change, pause or resume a Queue. Fields that you leave out stay as they are.",
+			"fields": {
+				"active": {
+					"description": "Whether the Queue takes new posts. The posts already in it keep their times."
+				},
+				"is_default": {
+					"description": "Whether to make this the default Queue of the Brand. Only true is accepted: to change the default, set it on another Queue."
+				},
+				"reshuffle_existing": {
+					"description": "Whether to move the posts in the Queue to the new times, in their current order"
+				},
+				"slots": {
+					"description": "New weekly posting times, which replace the whole list. Each has a day, as an English weekday in lowercase, and a time, as HH:MM."
+				}
+			}
+		},
+		"listReviewAccounts": {
+			"description": "List the accounts that can have reviews, each with its average rating and number of reviews",
+			"fields": {
+				"platform": { "description": "Only accounts of this platform: google or app_store_connect" }
+			}
+		},
+		"getThreadsInsights": {
+			"name": "Get Insights",
+			"description": "Get the engagement metrics of one Threads post or of the whole account",
+			"fields": {
+				"breakdown": {
+					"description": "Split the metric follower_demographics by country, city, age or gender"
+				},
+				"level": { "description": "What to report on: media for one post, or account" },
+				"metric": {
+					"label": "Metrics",
+					"description": "Comma-separated metric names. Defaults to all the metrics of the level."
+				},
+				"post_id": { "description": "Platform ID of the post. Required when Level is media." },
+				"since": { "description": "Start of the period as a Unix timestamp, at most 2 years ago" },
+				"until": { "description": "End of the period as a Unix timestamp, at most 2 years ago" }
+			}
+		},
+		"lookupThreadsProfile": {
+			"name": "Get Public Profile (Beta)",
+			"action": "Look up a public Threads profile",
+			"description": "Get a public Threads profile and its metrics by exact username. This is in beta, and Threads may refuse the request until Meta approves the permission it needs.",
+			"fields": {
+				"account_id": { "description": "The connected Threads account to look up the profile with" }
+			}
+		},
+		"getTiktokAccountSummary": {
+			"name": "Get Account Summary",
+			"description": "Get the profile of a TikTok account with its followers, likes and number of videos"
+		},
+		"listTiktokSounds": {
+			"name": "List Popular Sounds",
+			"description": "List up to 100 popular sounds that a post of this account can use. The account must be connected through TikTok Business.",
+			"fields": {
+				"country_code": {
+					"description": "Country to list the sounds for, as two uppercase letters. Defaults to US."
+				},
+				"date_range": {
+					"description": "Period in which the sounds were popular. The API uses 7 days when you leave this out."
+				},
+				"genre": { "description": "A genre from List Sound Genres. Defaults to ALL." }
+			}
+		},
+		"listTiktokSoundGenres": {
+			"name": "List Sound Genres",
+			"description": "List the genres that List Popular Sounds can filter by"
+		},
+		"syncTiktokVideos": {
+			"name": "Sync Videos",
+			"action": "Sync the videos of a TikTok account",
+			"description": "Refresh the videos of an account. It runs in the background: check it with Account > Get Post Sync Status."
+		},
+		"createWhatsappTemplate": {
+			"name": "Create Template",
+			"description": "Submit a new message template. Meta reviews it before you can send it.",
+			"fields": {
+				"category": {
+					"description": "Kind of message. Meta rejects a Utility template that reads like marketing."
+				},
+				"components": {
+					"description": "Parts of the template: a BODY, and optionally a HEADER, a FOOTER and BUTTONS",
+					"example": "[{\"type\":\"BODY\",\"text\":\"Hello {{1}}!\",\"example\":{\"body_text\":[[\"Ada\"]]}}]"
+				},
+				"language": { "description": "Language code of the template" },
+				"name": {
+					"description": "Name of the template, in lowercase letters, digits and underscores"
+				}
+			}
+		},
+		"deleteWhatsappTemplate": {
+			"name": "Delete Template",
+			"description": "Delete a template in all its languages. A template that an active campaign uses cannot be deleted.",
+			"fields": { "name": { "description": "Name of the template" } }
+		},
+		"getWhatsappTemplate": {
+			"name": "Get Template",
+			"description": "Get one message template",
+			"fields": {
+				"template_id": { "description": "WhatsApp ID of the template, from List Templates" }
+			}
+		},
+		"updateWhatsappTemplate": {
+			"name": "Update Template",
+			"description": "Replace the components of a template. It must be approved, rejected or paused, and Meta reviews it again.",
+			"fields": {
+				"components": {
+					"description": "New parts of the template: a BODY, and optionally a HEADER, a FOOTER and BUTTONS",
+					"example": "[{\"type\":\"BODY\",\"text\":\"Hello {{1}}!\",\"example\":{\"body_text\":[[\"Ada\"]]}}]"
+				},
+				"template_id": { "description": "WhatsApp ID of the template, from List Templates" }
+			}
+		},
+		"validateWhatsappTemplate": {
+			"name": "Validate Template",
+			"description": "Check a message template against the rules of WhatsApp, without submitting it",
+			"fields": {
+				"category": {
+					"description": "Kind of message. Meta rejects a Utility template that reads like marketing."
+				},
+				"components": {
+					"description": "Parts of the template: a BODY, and optionally a HEADER, a FOOTER and BUTTONS",
+					"example": "[{\"type\":\"BODY\",\"text\":\"Hello {{1}}!\",\"example\":{\"body_text\":[[\"Ada\"]]}}]"
+				},
+				"language": { "description": "Language code of the template" },
+				"name": {
+					"description": "Name of the template, in lowercase letters, digits and underscores"
+				}
+			}
+		},
+		"getWhatsappBusinessProfile": {
+			"name": "Get Business Profile",
+			"description": "Get the public business profile that customers see in the chat",
+			"fields": {
+				"phone_number_id": {
+					"description": "WhatsApp ID of the phone number, not the number itself"
+				}
+			}
+		},
+		"updateWhatsappBusinessProfile": {
+			"name": "Update Business Profile",
+			"description": "Change the public business profile. Fields that you leave out stay as they are.",
+			"fields": {
+				"about": { "description": "Short line of the profile, up to 139 characters" },
+				"address": { "description": "Business address, up to 256 characters" },
+				"description": { "description": "Description of the business" },
+				"email": { "description": "Email address for customers" },
+				"phone_number_id": {
+					"description": "WhatsApp ID of the phone number, not the number itself"
+				},
+				"profile_picture_handle": {
+					"description": "Handle of the new picture, from the Resumable Upload API of Meta"
+				},
+				"vertical": { "label": "Industry", "description": "Kind of business" },
+				"websites": { "description": "Websites of the business, at most 2" }
+			}
+		},
+		"deregisterWhatsappPhoneNumber": {
+			"name": "Deregister Phone Number",
+			"description": "Release the phone number, so that you can use it with another provider. The account stays connected to SocialAPI."
+		},
+		"getWhatsappPhoneNumberStatus": {
+			"name": "Get Phone Number Status",
+			"action": "Get the status of a phone number",
+			"description": "Check whether a phone number is verified and registered with WhatsApp Business"
+		},
+		"registerWhatsappPhoneNumber": {
+			"name": "Register Phone Number",
+			"description": "Register a verified phone number and set its 6-digit PIN. Keep the PIN: if you lose it, you wait 7 days before you can reset it.",
+			"fields": {
+				"pin": {
+					"password": true,
+					"description": "New 6-digit PIN for two-step verification. You need it to register the number again."
+				}
+			}
+		},
+		"requestWhatsappVerificationCode": {
+			"name": "Request Verification Code",
+			"action": "Request a verification code",
+			"description": "Ask WhatsApp to send a verification code to the phone number by SMS or voice call",
+			"fields": {
+				"language": { "description": "Language code of the message" },
+				"method": { "description": "How WhatsApp sends the code" }
+			}
+		},
+		"verifyWhatsappPhoneNumber": {
+			"name": "Verify Phone Number",
+			"description": "Confirm the phone number with the 6-digit code that WhatsApp sent to it",
+			"fields": { "code": { "description": "The 6-digit code from the SMS or voice call" } }
+		},
+		"getYoutubeChannelSummary": {
+			"name": "Get Channel Summary",
+			"description": "Get the title of a YouTube channel with its subscribers, videos and views"
+		},
+		"moderateYoutubeComment": {
+			"name": "Moderate Comment",
+			"description": "Publish, hold or reject a comment on your YouTube channel",
+			"fields": {
+				"account_id": { "description": "The connected account that owns the channel" },
+				"ban_author": {
+					"description": "Whether to ban the author too. Works only with the status rejected."
+				},
+				"post_id": { "description": "Post that the comment is on" },
+				"status": { "description": "New status: published, held_for_review or rejected" }
+			}
+		},
+		"updateYoutubeComment": {
+			"name": "Update Comment",
+			"action": "Update a YouTube comment",
+			"description": "Change the text of a comment that this account wrote",
+			"fields": {
+				"account_id": { "description": "The connected account that wrote the comment" },
+				"post_id": { "description": "Post that the comment is on" },
+				"text": { "description": "New text of the comment" }
+			}
+		},
+		"updateYoutubeVideo": {
+			"name": "Update Video",
+			"action": "Update a YouTube video",
+			"description": "Change the title, description, visibility, tags or thumbnail of a published video",
+			"fields": {
+				"cover_url": {
+					"label": "Thumbnail URL",
+					"description": "Public URL of a JPG or PNG image, up to 50 MB. The channel must be verified to use custom thumbnails. If YouTube refuses the image, nothing else is changed."
+				},
+				"tags": { "description": "Studio tags of the video" },
+				"visibility": { "description": "Who can see the video: public, unlisted or private" }
+			}
+		},
+		"syncYoutubeVideos": {
+			"name": "Sync Videos",
+			"action": "Sync the videos of a YouTube account",
+			"description": "Refresh the videos of an account. It runs in the background: check it with Account > Get Post Sync Status."
+		}
+	}
+}

@@ -3,6 +3,8 @@
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 const JSON_TYPE = 'application/json';
 const FORM_TYPE = 'multipart/form-data';
+/** OpenAPI says to ignore these as parameters: the HTTP client and the credential set them. */
+const OWN_HEADERS = ['accept', 'content-type', 'authorization'];
 
 /** `METHOD /path` without the names of the path variables, which the spec may change. */
 export const routeKey = (method, path) =>
@@ -31,9 +33,14 @@ export function loadSpec(spec) {
 			const op = item[method];
 			if (!op) continue;
 			const fields = [];
+			const elsewhere = [];
 			for (const raw of [...(item.parameters ?? []), ...(op.parameters ?? [])]) {
 				const p = flat(raw);
-				if (p.in !== 'path' && p.in !== 'query') continue;
+				if (p.in !== 'path' && p.in !== 'query') {
+					if (p.required && !OWN_HEADERS.includes(p.name.toLowerCase()))
+						elsewhere.push({ name: p.name, in: p.in });
+					continue;
+				}
 				const schema = flat(p.schema);
 				fields.push({
 					name: p.name,
@@ -68,6 +75,8 @@ export function loadSpec(spec) {
 				summary: op.summary,
 				text: op.description,
 				fields,
+				// Required headers and cookies, which the node cannot send.
+				elsewhere,
 				form: bodyType === FORM_TYPE,
 				// A body the generator cannot turn into fields.
 				oddBody: !!content && !body?.properties,

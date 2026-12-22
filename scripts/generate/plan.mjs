@@ -1,8 +1,22 @@
 // Decides what to generate, and finds the problems that a person must solve.
-import { findRows, loadSpec, routeKey } from './spec.mjs';
+import { findRows, kindOf, loadSpec, routeKey } from './spec.mjs';
 
 /** Names the node uses for itself. */
 const RESERVED = ['resource', 'operation', 'returnAll', 'additionalFields', 'moreFields'];
+
+/** The fields that the requests in nodes/SocialApi/actions/generated.ts cannot send, one text each. */
+function unsendable(op, fields, flat) {
+	return fields.flatMap((f) => {
+		const kind = kindOf(f, flat);
+		const inForm = op.form && f.in === 'body';
+		let what;
+		if (inForm && ['json', 'list', 'multiOptions'].includes(kind))
+			what = 'an object or a list in form data';
+		if (f.in === 'query' && kind === 'json') what = 'an object in the query';
+		if (!inForm && kind === 'file') what = 'a file outside form data';
+		return what ? [`the node cannot send the field ${f.name}, ${what}`] : [];
+	});
+}
 
 export function plan({ spec, triage, overrides, manifest }) {
 	const problems = [];
@@ -56,13 +70,14 @@ export function plan({ spec, triage, overrides, manifest }) {
 			continue;
 		}
 		const inputs = op.fields.filter((f) => f.in !== 'path');
-		for (const f of inputs)
-			if (f.required && !always.includes(f.name))
+		for (const f of [...inputs.filter((input) => input.required), ...op.elsewhere])
+			if (!always.includes(f.name))
 				problems.push(`${name}: the API requires ${f.name}, which the node does not always send`);
 		for (const sent of sends)
 			if (!inputs.some((f) => f.name === sent))
 				problems.push(`${name}: the node sends ${sent}, which the API does not take`);
 		const fields = openFields(op).filter((f) => !f.required && !sends.includes(f.name));
+		for (const text of unsendable(op, fields, flat)) problems.push(`${name}: ${text}`);
 		// The requests of the trigger node cover an API operation, but have no fields.
 		const [resource, operation, ...rest] = action.split('.');
 		if (!rest.length && fields.length) extended.push({ op, resource, operation, fields });
@@ -87,6 +102,11 @@ export function plan({ spec, triage, overrides, manifest }) {
 		taken.add(`${resource}.${op.id}`);
 		if (op.oddBody) problem('the request body is not an object sent as JSON or form data');
 		const fields = openFields(op);
+		unsendable(op, fields, flat).forEach(problem);
+		for (const p of op.elsewhere)
+			problem(`the API requires the ${p.in} parameter ${p.name}, which the node cannot send`);
+		if (op.download && op.method !== 'GET')
+			problem('the answer is a file, which the node only gets with GET');
 		for (const [i, f] of fields.entries()) {
 			if (RESERVED.includes(f.name)) problem(`the node itself uses the field name ${f.name}`);
 			if (fields.findIndex((other) => other.name === f.name) !== i)
@@ -94,6 +114,8 @@ export function plan({ spec, triage, overrides, manifest }) {
 		}
 		const rows = findRows(op, flat);
 		const paged = op.fields.some((f) => f.name === 'cursor');
+		if (fields.some((f) => f.in === 'body') && (paged || op.method === 'GET'))
+			problem('the node sends no body with a GET or a cursor list');
 		if (paged && !rows?.cursor)
 			problem('takes a cursor, but its response has no list with a next_cursor beside it');
 		generated.push({ op, resource, fields, rows: rows?.path, paged });

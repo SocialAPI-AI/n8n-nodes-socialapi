@@ -392,6 +392,25 @@ describe('output', () => {
 		);
 	});
 
+	it('accepts an optional header, and the one that the credential sends', async () => {
+		const header = (name, more) => ({ name, in: 'header', schema: text, ...more });
+		const { generatedOperations } = await thing(({ spec }) => {
+			spec.paths['/things'].post.parameters = [
+				header('X-Trace'),
+				header('Authorization', { required: true }),
+			];
+		});
+		assert.equal('X-Trace' in generatedOperations['thing.createThing'].fields, false);
+	});
+
+	it('leaves out an optional field it cannot send once that field is skipped', async () => {
+		const { of } = await thing(({ spec, triage }) => {
+			spec.paths['/things'].get.parameters.push(query('filter', { type: 'object' }));
+			triage['GET /things#filter'] = 'The node cannot send an object in the query.';
+		});
+		assert.equal('filter' in of('listThings'), false);
+	});
+
 	it('reads another spec with --spec', () => {
 		const { spec, ...rest } = inputs();
 		const repo = checkout({ spec: 'not JSON', ...rest });
@@ -401,7 +420,58 @@ describe('output', () => {
 });
 
 describe('problems', () => {
+	const form = (spec) =>
+		spec.paths['/things/import'].post.requestBody.content['multipart/form-data'].schema.properties;
+	const key = (more) => ({ name: 'X-Key', in: 'header', schema: text, ...more });
 	const cases = {
+		'a file answer to another method than GET': [
+			({ spec }) => {
+				const path = spec.paths['/things/{thing_id}/photo'];
+				path.post = path.get;
+				delete path.get;
+			},
+			'POST /things/{thing_id}/photo: the answer is a file, which the node only gets with GET',
+		],
+		'an object in form data': [
+			({ spec }) => (form(spec).crop = { type: 'object', properties: { width: text } }),
+			'POST /things/import: the node cannot send the field crop, an object or a list in form data',
+		],
+		'a list in form data': [
+			({ spec }) => (form(spec).labels = list(text)),
+			'POST /things/import: the node cannot send the field labels, an object or a list in form data',
+		],
+		'a list of choices in form data': [
+			({ spec }) => (form(spec).colors = list({ $ref: '#/components/schemas/Color' })),
+			'POST /things/import: the node cannot send the field colors, an object or a list in form data',
+		],
+		'an object in the query': [
+			({ spec }) => spec.paths['/things'].get.parameters.push(query('filter', { type: 'object' })),
+			'GET /things: the node cannot send the field filter, an object in the query',
+		],
+		'a file outside form data': [
+			({ spec }) =>
+				(spec.paths['/things'].post.requestBody.content['application/json'].schema.properties.scan =
+					{ type: 'string', format: 'binary' }),
+			'POST /things: the node cannot send the field scan, a file outside form data',
+		],
+		'a required header': [
+			({ spec }) => (spec.paths['/things'].post.parameters = [key({ required: true })]),
+			'POST /things: the API requires the header parameter X-Key, which the node cannot send',
+		],
+		'a required header of a hand-written operation': [
+			({ spec }) => spec.paths['/things/{thing_id}'].get.parameters.push(key({ required: true })),
+			'thing.get (GET /things/{thing}): the API requires X-Key, which the node does not always send',
+		],
+		'an object in the query of a hand-written operation': [
+			({ spec }) =>
+				spec.paths['/things/{thing_id}'].get.parameters.push(query('filter', { type: 'object' })),
+			'thing.get (GET /things/{thing}): the node cannot send the field filter, an object in the query',
+		],
+		'a cursor list with a body': [
+			({ spec }) =>
+				(spec.paths['/things'].get.requestBody = json({ type: 'object', properties: { a: text } })),
+			'GET /things: the node sends no body with a GET or a cursor list',
+		],
 		'an operation value that is taken': [
 			({ manifest }) =>
 				manifest.ops.push({

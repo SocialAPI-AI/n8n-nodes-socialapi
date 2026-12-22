@@ -1,6 +1,6 @@
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { apiRequest } from '../transport';
+import { apiRequest, encodePathPart } from '../transport';
 
 export async function execute(
 	this: IExecuteFunctions,
@@ -20,14 +20,14 @@ export async function execute(
 		case 'update': {
 			const id = this.getNodeParameter('brandId', i) as string;
 			return wrap(
-				await apiRequest.call(this, 'PATCH', `/brands/${id}`, {
+				await apiRequest.call(this, 'PATCH', `/brands/${encodePathPart(id)}`, {
 					name: this.getNodeParameter('name', i),
 				}),
 			);
 		}
 		case 'delete': {
 			const id = this.getNodeParameter('brandId', i) as string;
-			return wrap(await apiRequest.call(this, 'DELETE', `/brands/${id}`));
+			return wrap(await apiRequest.call(this, 'DELETE', `/brands/${encodePathPart(id)}`));
 		}
 		default:
 			throw new NodeOperationError(this.getNode(), `Unknown brand operation: ${operation}`);

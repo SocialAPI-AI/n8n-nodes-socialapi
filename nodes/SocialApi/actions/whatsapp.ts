@@ -1,6 +1,6 @@
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { apiRequest } from '../transport';
+import { apiRequest, encodePathPart } from '../transport';
 
 export async function execute(
 	this: IExecuteFunctions,
@@ -9,7 +9,7 @@ export async function execute(
 ): Promise<INodeExecutionData[]> {
 	const wrap = (d: unknown): INodeExecutionData[] => this.helpers.returnJsonArray(d as IDataObject);
 	const id = this.getNodeParameter('accountId', i) as string;
-	const path = `/platforms/whatsapp/accounts/${id}`;
+	const path = `/platforms/whatsapp/accounts/${encodePathPart(id)}`;
 
 	if (operation === 'listTemplates') {
 		// shortcut: one page of up to 100 templates, no paging.cursors.after follow-up; add it if a WABA outgrows that.

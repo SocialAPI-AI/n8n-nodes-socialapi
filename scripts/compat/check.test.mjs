@@ -543,6 +543,157 @@ describe('breaks in what a node offers', () => {
 	});
 });
 
+/** Compare two packages that both start from the demo package changed by `setup`. */
+const compareFrom = (setup, edit) =>
+	compare(
+		(p) => {
+			setup(p);
+			edit(p);
+		},
+		{ base: setup },
+	);
+
+describe('fields that show only for certain inputs', () => {
+	// The library ID needs two inputs that both differ from their default and do not depend on each other.
+	const independent = (p) =>
+		(field(p.node, 'shared').displayOptions = showFor(['media'], ['upload']));
+	const libraryOnly = showFor(['media'], ['upload'], { source: ['library'], shared: [true] });
+	const extra = (more) => ({
+		displayName: 'Extra',
+		name: 'extra',
+		type: 'string',
+		default: '',
+		...more,
+	});
+	const fromIndependent = async (edit) => (await compareFrom(independent, edit)).breaks;
+
+	test('gone', async () => {
+		const breaks = await fromIndependent(
+			(p) => (p.node.properties = without(p.node.properties, 'name', 'libraryId')),
+		);
+		assert.ok(breaks.includes('demo media.upload: field "libraryId" is gone'), breaks.join('\n'));
+	});
+
+	test('renamed', async () => {
+		const breaks = await fromIndependent((p) => (field(p.node, 'libraryId').name = 'library'));
+		assert.ok(breaks.includes('demo media.upload: field "libraryId" is gone'), breaks.join('\n'));
+	});
+
+	test('another default', async () => {
+		const breaks = await fromIndependent((p) => (field(p.node, 'libraryId').default = 'zzz'));
+		assert.ok(
+			breaks.includes('demo media.upload: field "libraryId" default changed from "" to "zzz"'),
+			breaks.join('\n'),
+		);
+	});
+
+	test('sent under another name', async () => {
+		const breaks = await fromIndependent((p) =>
+			swap(p, 'execute', 'body.library_id', 'body.library'),
+		);
+		assert.deepEqual(breaks, [
+			'demo media.upload: request 1: body.library_id changed from "" to nothing',
+			'demo media.upload: request 1: body.library changed from nothing to ""',
+			'demo media.upload: request 1: body.library_id changed from "libraryId_1" to nothing',
+			'demo media.upload: request 1: body.library changed from nothing to "libraryId_1"',
+		]);
+	});
+
+	test('no longer shown for one of several values', async () => {
+		const setup = (p) => {
+			independent(p);
+			field(p.node, 'source').options.push({ name: 'File', value: 'file' });
+			field(p.node, 'libraryId').displayOptions.show.source = ['library', 'file'];
+		};
+		const { breaks } = await compareFrom(setup, (p) => {
+			field(p.node, 'libraryId').displayOptions.show.source = ['library'];
+		});
+		assert.deepEqual(breaks, ['demo media.upload: field "libraryId" no longer shows']);
+	});
+
+	test('a new optional field is an addition, a new required one a break', async () => {
+		const add = (more) => (p) =>
+			p.node.properties.push(extra({ displayOptions: libraryOnly, ...more }));
+		const optional = await compareFrom(independent, add());
+		assert.deepEqual([optional.breaks, optional.change], [[], 'minor']);
+		assert.deepEqual(await fromIndependent(add({ required: true })), [
+			'demo media.upload: field "extra" is new and required',
+		]);
+	});
+
+	test('a new field behind a new option is an addition, also when required', async () => {
+		const { breaks, change } = await compare((p) => {
+			field(p.node, 'source').options.push({ name: 'File', value: 'file' });
+			const displayOptions = showFor(['media'], ['upload'], { source: ['file'] });
+			p.node.properties.push(extra({ required: true, displayOptions }));
+		});
+		assert.deepEqual([breaks, change], [[], 'minor']);
+	});
+
+	test('shown for one text', async () => {
+		const setup = (p) =>
+			p.node.properties.push(
+				extra({ displayOptions: showFor(['post'], ['create'], { text: ['special'] }) }),
+			);
+		const { breaks } = await compareFrom(setup, (p) => p.node.properties.pop());
+		assert.deepEqual(breaks, ['demo post.create: field "extra" is gone']);
+	});
+
+	test('hidden by the new version for one text', async () => {
+		const breaks = await breaksOf(
+			(p) => (field(p.node, 'title').displayOptions.hide = { text: ['special'] }),
+		);
+		assert.ok(
+			breaks.includes('demo post.create: field "title" no longer shows'),
+			breaks.join('\n'),
+		);
+	});
+
+	test('inside a collection, for the value of a neighbour', async () => {
+		const setup = (p) =>
+			field(p.node, 'filters').options.push(
+				extra({ displayOptions: { show: { search: ['special'] } } }),
+			);
+		const { breaks } = await compareFrom(setup, (p) => field(p.node, 'filters').options.pop());
+		assert.ok(
+			breaks.includes('demo post.getAll: field "filters.extra" is gone'),
+			breaks.join('\n'),
+		);
+	});
+
+	test('a field that the check cannot make show is a break, not a pass', async () => {
+		const pattern = { _cnd: { regex: '^[xyz]{3}$' } };
+		const setup = (p) =>
+			p.node.properties.push(
+				extra({ displayOptions: showFor(['post'], ['create'], { text: [pattern] }) }),
+			);
+		assert.deepEqual((await compareFrom(setup, () => {})).breaks, [
+			'demo post.create: field "extra" could not be compared: the check found no inputs that show it',
+		]);
+	});
+
+	test('a field that shows for no operation is a break, not a pass', async () => {
+		const setup = (p) =>
+			p.node.properties.push(extra({ displayOptions: showFor(['post'], ['archive']) }));
+		assert.deepEqual((await compareFrom(setup, () => {})).breaks, [
+			'demo: field "extra" could not be compared: it shows for no operation',
+		]);
+	});
+
+	test('a field that shows for one of two node versions is compared there', async () => {
+		const setup = (p) => {
+			p.node.version = [1, 2];
+			p.node.properties.push(
+				extra({ displayOptions: showFor(['post'], ['create'], { '@version': [2] }) }),
+			);
+		};
+		assert.deepEqual((await compareFrom(setup, () => {})).breaks, []);
+		assert.deepEqual((await compareFrom(setup, (p) => p.node.properties.pop())).breaks, [
+			'demo v2 post.create: field "extra" is gone',
+		]);
+	});
+});
+
 describe('breaks in the requests', () => {
 	const requestBreak = (name, part, from, to, expected) =>
 		test(name, async () => {
@@ -654,6 +805,96 @@ describe('breaks in the requests', () => {
 		'if (data.webhookId) await send',
 		'if (data.hookId) await send',
 		'demoTrigger default.delete: request 1 is no longer sent: DELETE /v1/webhooks/new_1',
+	);
+
+	test('an option value that cannot be run is a break, not a pass', async () => {
+		const setup = (p) =>
+			swap(
+				p,
+				'execute',
+				"if (operation === 'media.upload') {",
+				"if (operation === 'media.upload') { if (get('source') === 'library') this.helpers.binaryToBuffer();",
+			);
+		assert.deepEqual((await compareFrom(setup, () => {})).breaks, [
+			'demo media.upload: field "source" value "library" could not be compared: this.helpers.binaryToBuffer is not a function',
+			'demo media.upload: field "shared" value false could not be compared: this.helpers.binaryToBuffer is not a function',
+			'demo media.upload: field "shared" value true could not be compared: this.helpers.binaryToBuffer is not a function',
+			'demo media.upload: field "libraryId" could not be compared: this.helpers.binaryToBuffer is not a function',
+		]);
+	});
+
+	test('an input that cannot be run is a break, not a pass', async () => {
+		const setup = (p) =>
+			swap(
+				p,
+				'execute',
+				"if (get('title'))",
+				"if (get('title')) this.helpers.unknown(); if (get('title'))",
+			);
+		assert.deepEqual((await compareFrom(setup, () => {})).breaks, [
+			'demo post.create: field "title" could not be compared: this.helpers.unknown is not a function',
+		]);
+	});
+
+	const bodyBreak = (name, before, after, expected) =>
+		test(name, async () => {
+			const from = "answer = await send(this, 'POST', '/media', { body });";
+			const to = (more) => `answer = await send(this, 'POST', '/media', ${more});`;
+			const { breaks } = await compareFrom(
+				(p) => swap(p, 'execute', from, to(before)),
+				(p) => swap(p, 'execute', to(before), to(after)),
+			);
+			assert.ok(
+				breaks.some((line) => line.includes(expected)),
+				breaks.join('\n'),
+			);
+		});
+	const form = (name) =>
+		`{ body: (() => { const form = new FormData(); form.append('${name}', body.source); return form; })() }`;
+	const file = (text) =>
+		`{ body: (() => { const form = new FormData(); form.append('file', new Blob(['${text}']), 'a.txt'); return form; })() }`;
+
+	bodyBreak(
+		'another field in a URL-encoded form',
+		'{ body: new URLSearchParams({ source: body.source }) }',
+		'{ body: new URLSearchParams({ src: body.source }) }',
+		'request 1: body.URLSearchParams.0.0 changed from "source" to "src"',
+	);
+	bodyBreak(
+		'another field in a multipart form',
+		form('source'),
+		form('src'),
+		'request 1: body.FormData.0.0 changed from "source" to "src"',
+	);
+	bodyBreak(
+		'another file in a multipart form',
+		file('one'),
+		file('two'),
+		'request 1: body.FormData.0.1.content',
+	);
+	bodyBreak(
+		'another way to write a list in the query',
+		"{ qs: { ids: ['a', 'b'] }, arrayFormat: 'repeat' }",
+		"{ qs: { ids: ['a', 'b'] }, arrayFormat: 'comma' }",
+		'request 1: options.arrayFormat changed from "repeat" to "comma"',
+	);
+	bodyBreak(
+		'another login in the address',
+		"{ url: 'https://one:secret@files.test/' }",
+		"{ url: 'https://two:secret@files.test/' }",
+		'request 1: user changed from "one:secret" to "two:secret"',
+	);
+	bodyBreak(
+		'a query that the check cannot read',
+		"{ qs: new URLSearchParams('a=1') }",
+		"{ qs: new URLSearchParams('a=2') }",
+		'demo media.upload: could not be compared: the check cannot read a qs of type URLSearchParams',
+	);
+	bodyBreak(
+		'a body that the check cannot read',
+		'{ body: new ReadableStream() }',
+		'{ body: new ReadableStream() }',
+		'demo media.upload: could not be compared: the check cannot read a body of type ReadableStream',
 	);
 
 	test('an operation that cannot be run is a break, not a pass', async () => {

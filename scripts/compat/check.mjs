@@ -9,7 +9,8 @@
 //
 // Both versions get the same saved workflows, made and read with n8n's own helpers, and run them
 // against a fake API. The check allows a release without a person, so a doubt counts as a break.
-// Not compared: what the trigger does with an incoming event. The tests of the trigger cover that.
+// Not compared: what the trigger does with an incoming event, which its own tests cover, and code
+// that acts only on two option or boolean values together where no field shows for that pair.
 //
 // A break that a person accepted goes into accepted.json, for one base version only:
 //   { "break": "<the line without `break: `>", "reason": "...", "base": "<version>" }
@@ -50,7 +51,9 @@ function provideN8n() {
 	});
 }
 
-const plain = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+const withFunctions = (_, value) => (typeof value === 'function' ? String(value) : value);
+const plain = (value) =>
+	value === undefined ? undefined : JSON.parse(JSON.stringify(value, withFunctions));
 const show = (value) => (value === undefined ? 'nothing' : JSON.stringify(value));
 const quote = JSON.stringify;
 const oneLine = (text) => text.replace(/[\p{Cc}\u2028\u2029]+/gu, ' ');
@@ -117,30 +120,54 @@ const optionValues = (type, field) => [
 	...(type.loaded[field.typeOptions?.loadOptionsMethod]?.values ?? []),
 ];
 
-/** Every field that shows with these values, by path, for example `filters.sort`. */
+/**
+ * Every field that shows with these values, by path, for example `filters.sort`. Each comes with its
+ * value, for a field that takes several items the one in the first item.
+ */
 function shownFields(type, root) {
 	const found = new Map();
 	const walk = (fields, values, prefix) => {
 		for (const field of fields) {
-			if (!isShown(type, field, values, root)) continue;
 			const path = prefix + field.name;
-			if (!SUPPORTED.has(field.type))
-				throw new Error(
-					`the check does not know the type ${quote(field.type)} of field ${quote(path)}`,
-				);
-			if (found.has(path)) continue;
-			found.set(path, field);
-			const value = values[field.name] ?? {};
+			if (found.has(path) || !isShown(type, field, values, root)) continue;
+			const value = values[field.name];
+			found.set(path, { field, value });
 			if (field.type === 'collection') walk(field.options, [value].flat()[0] ?? {}, `${path}.`);
 			if (field.type === 'fixedCollection')
 				for (const group of field.options) {
-					found.set(`${path}.${group.name}`, { name: group.name, type: 'group' });
-					walk(group.values, [value[group.name] ?? {}].flat()[0] ?? {}, `${path}.${group.name}.`);
+					const item = value?.[group.name];
+					found.set(`${path}.${group.name}`, {
+						field: { name: group.name, type: 'group' },
+						value: item,
+					});
+					walk(group.values, [item].flat()[0] ?? {}, `${path}.${group.name}.`);
 				}
 		}
 	};
 	walk(type.fields, root, '');
 	return found;
+}
+
+/** Every field, also those that do not show, with its path and the field that holds it. */
+function allFields(type) {
+	const entries = [];
+	const walk = (fields, prefix, parent) => {
+		for (const field of fields) {
+			if (DISPLAY_ONLY.has(field.type)) continue;
+			const path = prefix + field.name;
+			if (!SUPPORTED.has(field.type))
+				throw new Error(
+					`the check does not know the type ${quote(field.type)} of field ${quote(path)}`,
+				);
+			const entry = { field, path, prefix, parent };
+			entries.push(entry);
+			if (field.type === 'collection') walk(field.options, `${path}.`, entry);
+			if (field.type === 'fixedCollection')
+				for (const group of field.options) walk(group.values, `${path}.${group.name}.`, entry);
+		}
+	};
+	walk(type.fields, '');
+	return entries;
 }
 
 /** A value a user could enter, other than the default where the field allows that. */
@@ -232,15 +259,122 @@ function save(type, fixed, full, picks) {
 	return stored(type, values);
 }
 
+/** Whether the check knows every value a user can give this field. */
+const isClosed = (field) =>
+	field.type === 'boolean' ||
+	(['options', 'multiOptions'].includes(field.type) && !field.typeOptions?.loadOptionsMethod);
+
+/** Values to try for a field that a display condition names. `named` are those in the condition. */
+function valuesFor(type, field, named) {
+	const known = isClosed(field) ? [] : named.map((value) => wrap(field, value));
+	const values = [...known, ...alternatives(type, field), field.default];
+	return values.filter((value, i) => values.findIndex((v) => isDeepStrictEqual(v, value)) === i);
+}
+
+/** The display conditions of a field: the field they look at, and whether a value of it meets them. */
+function conditionsOf(type, { field, prefix }) {
+	const operands = (value) =>
+		(typeof value === 'object' && value !== null
+			? Object.values(value).flatMap(operands)
+			: [value]
+		).flatMap((one) => (typeof one === 'number' ? [one, one + 1, one - 1] : [one]));
+	return ['show', 'hide'].flatMap((rule) =>
+		Object.entries(field.displayOptions?.[rule] ?? {}).map(([name, expected]) => {
+			const key = name.replace(/^\//, ''); // a leading slash looks from the top, not from the neighbours
+			const displayOptions = { [rule]: { [name]: expected } };
+			return {
+				path: name === key ? prefix + key : key,
+				isVersion: name.startsWith('@'),
+				named: [expected].flat().flatMap((value) => (value?._cnd ? operands(value) : [value])),
+				holds: (value) => isShown(type, { type: field.type, displayOptions }, { [key]: value }),
+			};
+		}),
+	);
+}
+
+/** The fields that the given resource and operation do not rule out. */
+function fieldsFor(type, fixed) {
+	const isOpen = (entry) =>
+		(!entry.parent || isOpen(entry.parent)) &&
+		conditionsOf(type, entry).every(
+			({ path, isVersion, holds }) => !(isVersion || path in fixed) || holds(fixed[path]),
+		);
+	return allFields(type).filter(isOpen);
+}
+
+/** Merge two lists of inputs. Each member of both is used at least once, if it agrees with another. */
+function merge(left, right) {
+	const used = new Set();
+	const joined = [];
+	for (const a of left)
+		for (const b of right) {
+			if (used.has(a) && used.has(b)) continue;
+			if (Object.keys(a).some((key) => key in b && !isDeepStrictEqual(a[key], b[key]))) continue;
+			used.add(a).add(b);
+			joined.push({ ...a, ...b });
+		}
+	return joined;
+}
+
 /**
- * The saved workflows to compare: only the required inputs, all inputs, and from both one more per
- * alternative value of a field. A field that such a value reveals gets its alternatives as well.
+ * Inputs that make a field show, at least one set for each value that its conditions name. `entries`
+ * are the fields a user can fill. An empty list means that no input makes the field show, undefined
+ * that the check found none.
  */
-function* savedWorkflows(type, fixed) {
-	const queue = [
-		{ full: false, picks: {} },
-		{ full: true, picks: {} },
-	];
+function waysToShow(type, entries, fixed, entry, open = []) {
+	if (open.includes(entry)) return undefined;
+	const next = [...open, entry];
+	let ways = entry.parent ? waysToShow(type, entries, fixed, entry.parent, next) : [{}];
+	for (const { path, isVersion, named, holds } of conditionsOf(type, entry)) {
+		if (isVersion || path in fixed) continue; // see fieldsFor
+		if (!ways?.length) return ways;
+		const choices = [];
+		let isUnknown = false;
+		for (const control of entries.filter((one) => one.path === path)) {
+			const shown = waysToShow(type, entries, fixed, control, next);
+			const values = valuesFor(type, control.field, named).filter(holds);
+			if (!shown || (!values.length && !isClosed(control.field))) isUnknown = true;
+			choices.push(
+				...merge(
+					shown ?? [],
+					values.map((value) => ({ [path]: value })),
+				),
+			);
+		}
+		if (choices.length) {
+			ways = merge(ways, choices);
+			if (!ways.length) return undefined;
+		} else if (isUnknown) return undefined;
+		else if (!holds(undefined)) return [];
+	}
+	return ways;
+}
+
+/**
+ * The saved workflows to compare, made with the base: only the required inputs and all inputs, each
+ * once for every way to make a field of the base or the head show, and once more per alternative
+ * value of every field that shows.
+ */
+function* savedWorkflows(type, head, fixed) {
+	const fields = fieldsFor(type, fixed);
+	const headFields = fieldsFor(head, fixed);
+	const waysOf = (entry) => waysToShow(type, fields, fixed, entry) ?? [];
+	const starts = [{}, ...headFields.flatMap(waysOf)];
+	for (const entry of fields) {
+		const ways = waysOf(entry);
+		starts.push(...ways);
+		// The head can show the same field under other conditions: try the values that those name.
+		for (const other of ways.length ? headFields.filter(({ path }) => path === entry.path) : [])
+			for (const { path, named } of conditionsOf(type, other))
+				for (const control of fields.filter((one) => one.path === path && !(path in fixed)))
+					for (const value of valuesFor(type, control.field, named))
+						starts.push({ ...ways[0], [path]: value });
+	}
+	const different = new Map(starts.map((picks) => [quote(picks), picks]));
+	const queue = [...different.values()].flatMap((picks) => [
+		{ full: false, picks },
+		{ full: true, picks },
+	]);
 	const seen = new Set();
 	const expanded = { true: new Set(), false: new Set() };
 	for (const { full, picks } of queue) {
@@ -248,8 +382,9 @@ function* savedWorkflows(type, fixed) {
 		const key = quote([full, saved]);
 		if (seen.has(key)) continue;
 		seen.add(key);
-		yield { saved, full };
-		for (const [path, field] of shownFields(type, effective(type, saved))) {
+		const shown = shownFields(type, effective(type, saved));
+		yield { saved, full, shown };
+		for (const [path, { field }] of shown) {
 			if (path in fixed || expanded[full].has(field)) continue;
 			expanded[full].add(field);
 			for (const value of alternatives(type, field))
@@ -283,31 +418,62 @@ const ROWS = [
 ];
 const MAX_REQUESTS = 20;
 
+/** A request body as data. JSON leaves out what these classes hold. */
+async function readBody(body) {
+	if (body instanceof URLSearchParams || body instanceof FormData) {
+		const entries = [...body].map(async ([name, value]) => [name, await readBody(value)]);
+		return { [body.constructor.name]: await Promise.all(entries) };
+	}
+	if (body instanceof Blob)
+		return { name: body.name, type: body.type, content: await readBody(await body.arrayBuffer()) };
+	if (body instanceof ArrayBuffer) return Buffer.from(body).toString('base64');
+	if (!Array.isArray(body) && !ArrayBuffer.isView(body)) onlyPlain('body', body);
+	return body;
+}
+
+function onlyPlain(part, value) {
+	if (typeof value !== 'object' || value === null) return;
+	const prototype = Object.getPrototypeOf(value);
+	if (prototype !== Object.prototype && prototype !== null)
+		throw new Error(`the check cannot read a ${part} of type ${value.constructor?.name}`);
+}
+
 /** Run one function of a node on a saved workflow and record its requests and its result. */
 async function run(fn, type, credentials, { saved, savedCredentials, data = {}, nested, hook }) {
 	const requests = [];
-	const send = async (credential, options) => {
+	const send = async (credential, options, credentialOptions) => {
 		if (requests.length === MAX_REQUESTS) throw new Error(`more than ${MAX_REQUESTS} requests`);
-		const url = new URL(options.url, options.baseURL);
+		const {
+			method = 'GET',
+			url: address,
+			baseURL,
+			qs,
+			headers = {},
+			body: content,
+			...others
+		} = options;
+		onlyPlain('qs', qs);
+		onlyPlain('headers', headers);
+		const url = new URL(address, baseURL);
 		const query = {};
 		for (const [key, value] of url.searchParams)
 			query[key] = key in query ? [query[key], value].flat() : value;
-		for (const [key, value] of Object.entries(options.qs ?? {}))
+		for (const [key, value] of Object.entries(qs ?? {}))
 			if (value !== undefined && value !== null)
 				query[key] = typeof value === 'object' ? value : String(value);
-		const headers = Object.entries(options.headers ?? {}).map(([key, value]) => [
-			key.toLowerCase(),
-			value,
-		]);
+		const names = Object.entries(headers).map(([key, value]) => [key.toLowerCase(), value]);
 		requests.push(
 			plain({
 				credential,
-				method: (options.method ?? 'GET').toUpperCase(),
+				credentialOptions,
+				method: method.toUpperCase(),
+				user: url.username && `${url.username}:${url.password}`,
 				host: url.origin,
 				path: url.pathname,
 				query,
-				headers: Object.fromEntries(headers),
-				body: options.body,
+				headers: Object.fromEntries(names),
+				body: await readBody(content),
+				options: others,
 			}),
 		);
 		// Lists carry the cursor of the next page at one of two places. Only the first page has one.
@@ -392,16 +558,55 @@ function* differences(before, after, path = '') {
 class Comparison {
 	breaks = new Set();
 	added = false;
+	seen = new Set(); // fields of the base that were compared, or whose gap is reported
 	#compared = new Map();
+	#values = new Map();
 
 	broke(line) {
 		this.breaks.add(oneLine(line));
 	}
 
-	/** Compare the fields that show for one saved workflow. `places` names the fields' owner. */
-	fields(places, base, head, saved) {
+	/**
+	 * Compare the fields of one operation, for every saved workflow, and yield these to be run.
+	 * `places` names the owner of the fields.
+	 */
+	*workflows(places, base, head, fixed) {
+		const seen = new Set();
+		for (const workflow of savedWorkflows(base, head, fixed)) {
+			this.#fields(places, base, head, workflow);
+			for (const { field } of workflow.shown.values()) seen.add(field);
+			yield workflow;
+		}
+		const fields = fieldsFor(base, fixed);
+		const gap = ({ path }) =>
+			this.broke(
+				`${places[path] ?? places.all}: field ${quote(path)} could not be compared: the check found no inputs that show it`,
+			);
+		for (const entry of fields) {
+			const isMissed =
+				!seen.has(entry.field) && waysToShow(base, fields, fixed, entry)?.length !== 0;
+			if (isMissed) gap(entry);
+			if (isMissed || seen.has(entry.field)) this.seen.add(entry.field);
+		}
+		const paths = new Set(fields.map(({ path }) => path));
+		for (const entry of fieldsFor(head, fixed)) {
+			if (paths.has(entry.path)) continue;
+			this.added = true;
+			if (entry.field.required && !waysToShow(base, fields, fixed, entry)) gap(entry);
+		}
+	}
+
+	/** Report the fields that no operation showed. Call it after all operations. */
+	reportUnseen(label, type) {
+		for (const { field, path } of allFields(type))
+			if (!this.seen.has(field))
+				this.broke(
+					`${label}: field ${quote(path)} could not be compared: it shows for no operation`,
+				);
+	}
+
+	#fields(places, base, head, { saved, shown: before }) {
 		const placeOf = (path) => places[path] ?? places.all;
-		const before = shownFields(base, effective(base, saved));
 		let after, refused;
 		try {
 			const parameters = effective(head, saved);
@@ -419,18 +624,18 @@ class Comparison {
 		const parentIn = (fields, path) =>
 			!path.includes('.') || fields.has(path.slice(0, path.lastIndexOf('.')));
 
-		for (const [path, old] of before) {
-			const now = after.get(path);
+		for (const [path, { field: old }] of before) {
+			const now = after.get(path)?.field;
 			const label = `${placeOf(path)}: field ${quote(path)}`;
 			if (now) {
-				this.field(label, base, old, head, now, path in places);
+				this.#field(label, base, old, head, now, path in places);
 				if (now.required && !old.required) required.add(now.name);
 			} else if (parentIn(after, path)) {
 				const elsewhere = head.fields.some((field) => field.name === path);
 				this.broke(`${label} ${elsewhere ? 'no longer shows' : 'is gone'}`);
 			}
 		}
-		for (const [path, field] of after) {
+		for (const [path, { field }] of after) {
 			if (before.has(path)) continue;
 			this.added = true;
 			if (field.required && parentIn(before, path)) {
@@ -452,7 +657,7 @@ class Comparison {
 	}
 
 	/** Compare one field. The options of the resource and operation fields are compared elsewhere. */
-	field(label, base, old, head, now, isSelector) {
+	#field(label, base, old, head, now, isSelector) {
 		if (old.type !== now.type) {
 			this.broke(`${label} type changed from ${quote(old.type)} to ${quote(now.type)}`);
 			return;
@@ -483,11 +688,24 @@ class Comparison {
 		if (has.some((value) => !had.includes(value))) this.added = true;
 	}
 
-	/** Compare what one run did in both versions. */
-	runs(place, before, after) {
-		const isProof = !before.error && before.requests.length > 0;
-		const { ok, error } = this.#compared.get(place) ?? {};
-		this.#compared.set(place, { ok: ok || isProof, error: error ?? before.error });
+	/** Compare what one run did in both versions. `shown` are the inputs of the run. */
+	runs(place, before, after, shown = new Map()) {
+		const note = (results, key, isOk) => {
+			const { ok, error } = results.get(key) ?? {};
+			results.set(key, { place, ok: ok || isOk, error: error ?? before.error });
+		};
+		note(this.#compared, place, !before.error && before.requests.length > 0);
+		for (const [path, { field, value }] of shown) {
+			const label = `${place}: field ${quote(path)}`;
+			if (['boolean', 'options', 'multiOptions'].includes(field.type))
+				for (const one of [value ?? []].flat())
+					note(this.#values, `${label} value ${show(one)}`, !before.error);
+			else if (
+				!/ollection$|^group$/.test(field.type) &&
+				![undefined, field.default].includes(value)
+			)
+				note(this.#values, label, !before.error);
+		}
 
 		const line = ({ method, path }) => `${method} ${path}`;
 		if (!before.error && after.error)
@@ -513,6 +731,9 @@ class Comparison {
 	reportGaps() {
 		for (const [place, { ok, error }] of this.#compared)
 			if (!ok) this.broke(`${place}: could not be compared: ${error ?? 'it sends no request'}`);
+		for (const [label, { place, ok, error }] of this.#values)
+			if (!ok && this.#compared.get(place).ok)
+				this.broke(`${label} could not be compared: ${error}`);
 	}
 }
 
@@ -550,11 +771,8 @@ async function compareNode(
 
 	const both = async (place, functions, options, data = [{}, {}]) => {
 		const before = await run(functions[0], base, baseCredentials, { ...options, data: data[0] });
-		result.runs(
-			place,
-			before,
-			await run(functions[1], head, headCredentials, { ...options, data: data[1] }),
-		);
+		const after = await run(functions[1], head, headCredentials, { ...options, data: data[1] });
+		result.runs(place, before, after, options.shown);
 	};
 	const headOperations = operationsOf(head);
 	const headResources = new Set([...headOperations.values()].map(({ resource }) => resource));
@@ -563,12 +781,13 @@ async function compareNode(
 
 	for (const [key, fixed] of baseOperations) {
 		const { resource } = fixed;
-		if (!headResources.has(resource)) {
-			result.broke(`${label}: resource ${quote(resource)} is gone`);
-			continue;
-		}
 		if (!headOperations.has(key)) {
-			result.broke(`${label} ${key}: operation is gone`);
+			result.broke(
+				headResources.has(resource)
+					? `${label} ${key}: operation is gone`
+					: `${label}: resource ${quote(resource)} is gone`,
+			);
+			for (const { field } of fieldsFor(base, fixed)) result.seen.add(field);
 			continue;
 		}
 		const all = key ? `${label} ${key}` : label;
@@ -585,9 +804,8 @@ async function compareNode(
 				`the check cannot run ${label}: it has no execute function and no webhook hooks`,
 			);
 
-		for (const { saved, full } of savedWorkflows(base, fixed)) {
-			result.fields(places, base, head, saved);
-			const options = { saved, savedCredentials: savedCredentials[full] };
+		for (const { saved, full, shown } of result.workflows(places, base, head, fixed)) {
+			const options = { saved, shown, savedCredentials: savedCredentials[full] };
 			if (execute)
 				for (const nested of [true, false])
 					await both(all, [execute, head.impl.execute], { ...options, nested });
@@ -719,11 +937,11 @@ export async function check({ base: baseDir, head: headDir, tags, accepted }) {
 			continue;
 		}
 		const all = `credential ${name}`;
-		const source = (value) =>
-			quote(value, (_, part) => (typeof part === 'function' ? String(part) : part));
+		const source = (value) => quote(value, withFunctions);
 		for (const key of ['extends', 'authenticate', 'preAuthentication'])
 			if (source(old.impl[key]) !== source(now.impl[key])) result.broke(`${all}: ${key} changed`);
-		for (const { saved } of savedWorkflows(old, {})) result.fields({ all }, old, now, saved);
+		Array.from(result.workflows({ all }, old, now, {}));
+		result.reportUnseen(all, old);
 	}
 	for (const [name, versions] of base.nodes) {
 		if (!head.nodes.has(name)) result.broke(`node ${quote(name)} is gone`);
@@ -731,6 +949,7 @@ export async function check({ base: baseDir, head: headDir, tags, accepted }) {
 			const now = head.nodes.get(name).get(version);
 			if (!now) {
 				result.broke(`${name}: node version ${version} is gone`);
+				for (const { field } of allFields(old)) result.seen.add(field);
 				continue;
 			}
 			const label = versions.size > 1 ? `${name} v${version}` : name;
@@ -744,6 +963,7 @@ export async function check({ base: baseDir, head: headDir, tags, accepted }) {
 				savedCredentials,
 			);
 		}
+		if (head.nodes.has(name)) for (const old of versions.values()) result.reportUnseen(name, old);
 	}
 	for (const kind of ['nodes', 'credentials'])
 		for (const name of head[kind].keys()) if (!base[kind].has(name)) result.added = true;

@@ -9,6 +9,7 @@ import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workf
 
 import { allFields } from './descriptions';
 import { InvalidIdError } from './transport';
+import { runOperation } from './actions/generated';
 import * as account from './actions/account';
 import * as post from './actions/post';
 import * as comment from './actions/comment';
@@ -63,7 +64,7 @@ export class SocialApi implements INodeType {
 
 		for (let i = 0; i < items.length; i++) {
 			try {
-				const rows = await handler.call(this, operation, i);
+				const rows = await runOperation.call(this, handler, resource, operation, i);
 				returnData.push(...rows);
 			} catch (error) {
 				if (this.continueOnFail()) {

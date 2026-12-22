@@ -28,7 +28,9 @@
     "format": "prettier nodes credentials --write",
     "lint": "eslint nodes credentials package.json --no-error-on-unmatched-pattern",
     "lintfix": "eslint nodes credentials package.json --fix --no-error-on-unmatched-pattern",
-    "test": "jest",
+    "generate": "node scripts/generate.mjs",
+    "scan": "node scripts/scan.mjs",
+    "test": "jest && node --test \"scripts/**/*.test.mjs\"",
     "prepublishOnly": "npm run build && npm run lint"
   },
   "files": [

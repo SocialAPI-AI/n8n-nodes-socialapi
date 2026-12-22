@@ -14,6 +14,13 @@ export const conversationFields: INodeProperties[] = [
 			{ name: 'List Messages', value: 'listMessages', action: 'List messages' },
 			{ name: 'Mark Read', value: 'markRead', action: 'Mark a conversation as read' },
 			{ name: 'Send Message', value: 'send', action: 'Send a direct message' },
+			{
+				name: 'Send Typing or Seen',
+				value: 'senderAction',
+				action: 'Show typing or mark messages as seen',
+				description:
+					'Show the person a typing indicator, or mark their messages as seen, without sending a message',
+			},
 			{ name: 'Update', value: 'update', action: 'Archive or unarchive a conversation' },
 		],
 		default: 'getAll',
@@ -24,7 +31,7 @@ export const conversationFields: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		required: true,
-		displayOptions: showFor(['get', 'listMessages', 'send', 'markRead', 'update']),
+		displayOptions: showFor(['get', 'listMessages', 'send', 'senderAction', 'markRead', 'update']),
 	},
 	{
 		displayName: 'Text',
@@ -41,8 +48,37 @@ export const conversationFields: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		required: true,
-		displayOptions: showFor(['send']),
-		description: 'The connected account to send the message from',
+		displayOptions: showFor(['send', 'senderAction']),
+		description: 'The connected account that owns the conversation. It is the sender.',
+	},
+	{
+		displayName: 'Action',
+		name: 'senderAction',
+		type: 'options',
+		default: 'typing_on',
+		required: true,
+		options: [
+			{
+				name: 'Mark Seen',
+				value: 'mark_seen',
+				description:
+					'Show the person their messages were seen. Unlike Mark Read, the person sees this.',
+			},
+			{
+				name: 'Typing Off',
+				value: 'typing_off',
+				description: 'Hide the typing indicator. Not available on WhatsApp.',
+			},
+			{
+				name: 'Typing On',
+				value: 'typing_on',
+				description:
+					'Show a typing indicator. It clears after about 20 seconds (25 on WhatsApp) or when you send a message.',
+			},
+		],
+		displayOptions: showFor(['senderAction']),
+		description:
+			"Instagram and Messenger accept this only within 24 hours of the person's last message",
 	},
 	{
 		displayName: 'Status',
@@ -71,7 +107,8 @@ export const conversationFields: INodeProperties[] = [
 				name: 'page_id',
 				type: 'string',
 				default: '',
-				description: 'Only conversations on this page of a multi-page account, such as a Facebook Page',
+				description:
+					'Only conversations on this page of a multi-page account, such as a Facebook Page',
 			},
 			{ displayName: 'Platform', name: 'platform', type: 'string', default: '' },
 			{

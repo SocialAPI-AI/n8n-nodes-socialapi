@@ -1,6 +1,7 @@
 import type { IExecuteFunctions, INodePropertyOptions } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
 import { SocialApi } from '../nodes/SocialApi/SocialApi.node';
+import { generatedOperations } from '../nodes/SocialApi/generated/operations';
 import { encodePathPart } from '../nodes/SocialApi/transport';
 
 /** Run one operation with the same value in every id field; return the requests it makes. */
@@ -13,6 +14,7 @@ async function run(resource: string, operation: string, id: string, continueOnFa
 		limit: 10,
 		filters: {},
 		updateFields: {},
+		moreFields: {},
 		uploadOptions: {},
 		source: 'binary',
 		components: '[]',
@@ -60,6 +62,7 @@ const withId: Array<[string, string, string]> = [
 	['conversation', 'get', `GET /inbox/conversations/${ENC}`],
 	['conversation', 'listMessages', `GET /inbox/conversations/${ENC}/messages`],
 	['conversation', 'send', `POST /inbox/conversations/${ENC}/messages`],
+	['conversation', 'senderAction', `POST /inbox/conversations/${ENC}/sender-action`],
 	['conversation', 'markRead', `POST /inbox/conversations/${ENC}/read`],
 	['conversation', 'update', `PATCH /inbox/conversations/${ENC}`],
 	['media', 'upload', `POST /media/${ENC}/verify`],
@@ -97,14 +100,15 @@ const withoutId = [
 ];
 
 describe('ids in request paths', () => {
-	it('covers every operation of the node', () => {
+	it('covers every hand-written operation of the node', () => {
 		const all = new SocialApi().description.properties
 			.filter((p) => p.name === 'operation')
 			.flatMap((p) =>
 				(p.options as INodePropertyOptions[]).map(
 					(o) => `${p.displayOptions?.show?.resource?.[0]}.${o.value}`,
 				),
-			);
+			)
+			.filter((action) => !(action in generatedOperations));
 		expect([...withId.map(([r, o]) => `${r}.${o}`), ...withoutId].sort()).toEqual(all.sort());
 	});
 

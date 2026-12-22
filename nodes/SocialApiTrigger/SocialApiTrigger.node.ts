@@ -12,8 +12,28 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
-import { apiRequest } from '../SocialApi/transport';
-import { verifySignature } from './helpers';
+import { apiRequest, encodePathPart } from '../SocialApi/transport';
+import { verifyDelivery } from './helpers';
+
+const NO_SECRET =
+	'This trigger has no signing secret, so it cannot check the request. Deactivate the workflow and activate it again to register a new webhook.';
+
+/** Delete a webhook in SocialAPI. A failure is logged, so it never blocks the workflow. */
+async function deleteWebhook(this: IHookFunctions, webhookId: string): Promise<void> {
+	try {
+		await apiRequest.call(
+			this as unknown as IExecuteFunctions,
+			'DELETE',
+			`/webhooks/${encodePathPart(webhookId)}`,
+		);
+	} catch (error) {
+		// A 404 means the webhook is already gone, which is the goal.
+		if (error instanceof NodeApiError && error.httpCode === '404') return;
+		this.logger.warn(
+			`SocialAPI Trigger: could not delete webhook ${webhookId}: ${(error as Error).message}`,
+		);
+	}
+}
 
 export class SocialApiTrigger implements INodeType {
 	description: INodeTypeDescription = {
@@ -71,12 +91,14 @@ export class SocialApiTrigger implements INodeType {
 		default: {
 			async checkExists(this: IHookFunctions): Promise<boolean> {
 				const data = this.getWorkflowStaticData('node');
-				if (!data.webhookId) return false;
+				// The API returns the secret only at registration, so a webhook without a
+				// stored one is registered again.
+				if (!data.webhookId || !data.webhookSecret) return false;
 				try {
 					await apiRequest.call(
 						this as unknown as IExecuteFunctions,
 						'GET',
-						`/webhooks/${data.webhookId as string}`,
+						`/webhooks/${encodePathPart(data.webhookId)}`,
 					);
 					return true;
 				} catch {
@@ -102,32 +124,24 @@ export class SocialApiTrigger implements INodeType {
 					// Surface the registration failure's HTTP status/body to the user.
 					throw new NodeApiError(this.getNode(), error as JsonObject);
 				}
+				if (!res.secret) {
+					if (res.id) await deleteWebhook.call(this, res.id as string);
+					throw new NodeOperationError(
+						this.getNode(),
+						'SocialAPI did not return a signing secret, so the trigger cannot check incoming events. Activate the workflow again.',
+					);
+				}
 				const data = this.getWorkflowStaticData('node');
-				data.webhookId = (res as IDataObject).id;
-				data.webhookSecret = (res as IDataObject).secret;
+				const withoutSecret = data.webhookSecret ? undefined : data.webhookId;
+				data.webhookId = res.id;
+				data.webhookSecret = res.secret;
+				if (withoutSecret) await deleteWebhook.call(this, withoutSecret as string);
 				return true;
 			},
 			async delete(this: IHookFunctions): Promise<boolean> {
 				const data = this.getWorkflowStaticData('node');
 				if (data.webhookId) {
-					const webhookId = data.webhookId as string;
-					try {
-						await apiRequest.call(
-							this as unknown as IExecuteFunctions,
-							'DELETE',
-							`/webhooks/${webhookId}`,
-						);
-					} catch (error) {
-						// A 404 means the webhook is already gone, which is the goal. Any
-						// other failure is logged rather than thrown so it never blocks
-						// deactivating the workflow.
-						const alreadyGone = error instanceof NodeApiError && error.httpCode === '404';
-						if (!alreadyGone) {
-							this.logger.warn(
-								`SocialAPI Trigger: could not delete webhook ${webhookId}: ${(error as Error).message}`,
-							);
-						}
-					}
+					await deleteWebhook.call(this, data.webhookId as string);
 					delete data.webhookId;
 					delete data.webhookSecret;
 				}
@@ -142,18 +156,21 @@ export class SocialApiTrigger implements INodeType {
 		const staticData = this.getWorkflowStaticData('node');
 		const secret = staticData.webhookSecret as string | undefined;
 
+		const refuse = (message: string): IWebhookResponseData => {
+			this.getResponseObject().status(401).send(message);
+			return { noWebhookResponse: true };
+		};
+		if (!secret) {
+			this.logger.warn(`SocialAPI Trigger: ${NO_SECRET}`);
+			return refuse(NO_SECRET);
+		}
+
 		// Verify against the RAW request bytes the server signed, not a
 		// re-serialization of the parsed body (key order/whitespace would differ
-		// and break the HMAC). n8n populates `req.rawBody` (a Buffer) for webhook
-		// nodes; fall back to a stringify only if it is somehow absent.
-		const signature = (this.getHeaderData()['x-socialapi-signature'] as string) || '';
-		const rawBody = (req as any).rawBody
-			? (req as any).rawBody.toString('utf8')
-			: JSON.stringify(body);
-		if (secret && !verifySignature(rawBody, signature, secret)) {
-			const res = this.getResponseObject();
-			res.status(401).send('invalid signature');
-			return { noWebhookResponse: true };
+		// and break the HMAC). n8n populates `req.rawBody` for webhook nodes.
+		const rawBody = (req as unknown as { rawBody?: Buffer }).rawBody;
+		if (!rawBody || !verifyDelivery(rawBody, this.getHeaderData() as IDataObject, secret)) {
+			return refuse('invalid signature');
 		}
 
 		// Registration handshake: ACK with 200, do not start a workflow run.

@@ -1,6 +1,6 @@
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { apiRequest, apiRequestAllItems, toRfc3339 } from '../transport';
+import { apiRequest, apiRequestAllItems, encodePathPart, toRfc3339 } from '../transport';
 
 export async function execute(
 	this: IExecuteFunctions,
@@ -9,7 +9,7 @@ export async function execute(
 ): Promise<INodeExecutionData[]> {
 	const wrap = (d: unknown): INodeExecutionData[] => this.helpers.returnJsonArray(d as IDataObject);
 	const id = this.getNodeParameter('accountId', i) as string;
-	const path = `/accounts/${id}/mentions`;
+	const path = `/accounts/${encodePathPart(id)}/mentions`;
 
 	if (operation === 'reply') {
 		const body: IDataObject = {

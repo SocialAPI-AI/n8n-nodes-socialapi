@@ -5,7 +5,7 @@ import type {
 	INodeExecutionData,
 } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { apiRequest, apiRequestAllItems } from '../transport';
+import { apiRequest, apiRequestAllItems, encodePathPart } from '../transport';
 
 type ApiRequestFn = (
 	ctx: IExecuteFunctions,
@@ -68,7 +68,7 @@ export async function runUpload(
 		headers: { 'Content-Type': mediaType },
 	} as any);
 	// 3. Verify -> ready MediaItem.
-	return (await req(ctx, 'POST', `/media/${info.media_id}/verify`)) as IDataObject;
+	return (await req(ctx, 'POST', `/media/${encodePathPart(info.media_id)}/verify`)) as IDataObject;
 }
 
 export async function execute(
@@ -91,7 +91,7 @@ export async function execute(
 			return wrap(await apiRequest.call(this, 'GET', '/media/storage'));
 		case 'delete': {
 			const id = this.getNodeParameter('mediaId', i) as string;
-			return wrap(await apiRequest.call(this, 'DELETE', `/media/${id}`));
+			return wrap(await apiRequest.call(this, 'DELETE', `/media/${encodePathPart(id)}`));
 		}
 		default:
 			throw new NodeOperationError(this.getNode(), `Unknown media operation: ${operation}`);

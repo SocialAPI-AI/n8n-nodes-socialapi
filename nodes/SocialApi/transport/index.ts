@@ -32,6 +32,21 @@ export const toRfc3339 = (v: unknown): string | undefined => {
 	return isNaN(d.getTime()) ? (v as string) : d.toISOString();
 };
 
+/** An id the user must correct; `execute` reports it as a NodeOperationError. */
+export class InvalidIdError extends Error {}
+
+/**
+ * Encode an id as one part of a request path. `:` and `,` are legal there and
+ * stay raw, because the API expects LinkedIn URNs unencoded.
+ */
+export function encodePathPart(value: unknown): string {
+	const id = String(value ?? '');
+	if (!id.trim()) throw new InvalidIdError('An ID is missing or empty');
+	// encodeURIComponent keeps dots, and URL parsing would then drop the part.
+	if (id === '.' || id === '..') throw new InvalidIdError(`The ID "${id}" is not valid`);
+	return encodeURIComponent(id).replace(/%3A/g, ':').replace(/%2C/g, ',');
+}
+
 /** Make an authenticated request to SocialAPI. */
 export async function apiRequest(
 	this: IExecuteFunctions | ILoadOptionsFunctions,

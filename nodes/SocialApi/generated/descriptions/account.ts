@@ -5,14 +5,14 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'Create Pinterest Board',
 		value: 'createPinterestBoard',
-		action: 'Create Pinterest board',
-		description: 'Creates a board on Pinterest and returns it',
+		action: 'Create a Pinterest board',
+		description: 'Create a board on Pinterest',
 	},
 	{
 		name: 'Delete Pinterest Board',
 		value: 'deletePinterestBoard',
-		action: 'Delete Pinterest board',
-		description: 'Deletes the board on Pinterest along with every pin saved to it',
+		action: 'Delete a Pinterest board',
+		description: 'Delete a board on Pinterest, along with every pin saved to it',
 	},
 	{
 		name: 'Get Creator Info',
@@ -24,9 +24,9 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'Get Pinterest Account Summary',
 		value: 'getPinterestAccountSummary',
-		action: 'Get Pinterest account summary',
+		action: 'Get a Pinterest account summary',
 		description:
-			"Returns the connected Pinterest account's public profile counts: followers, pins, boards, and monthly views",
+			'Get the public figures of a Pinterest account: followers, pins, boards and monthly views',
 	},
 	{
 		name: 'Get Post Sync Status',
@@ -39,13 +39,13 @@ export const operations: INodePropertyOptions[] = [
 		name: 'List Pinterest Boards',
 		value: 'listPinterestBoards',
 		action: 'List Pinterest boards',
-		description: 'Returns the boards for a connected Pinterest account',
+		description: 'List the boards of a Pinterest account',
 	},
 	{
 		name: 'List Pinterest Pins',
 		value: 'listPinterestPins',
 		action: 'List Pinterest pins',
-		description: "Returns the connected Pinterest account's pins",
+		description: 'List the pins of a Pinterest account',
 	},
 	{
 		name: 'Sync Posts',
@@ -57,7 +57,7 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'Update Pinterest Board',
 		value: 'updatePinterestBoard',
-		action: 'Update Pinterest board',
+		action: 'Update a Pinterest board',
 		description: 'Change the name, description or privacy of a Pinterest board',
 	},
 ];
@@ -70,7 +70,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['createPinterestBoard'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Name',
@@ -79,7 +79,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['createPinterestBoard'] } },
 		default: '',
-		placeholder: 'Recipes',
+		placeholder: 'e.g. Recipes',
+		description: 'Name of the board',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -95,7 +96,7 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
-				placeholder: 'Weeknight dinners',
+				placeholder: 'e.g. Weeknight dinners',
 			},
 			{
 				displayName: 'Privacy',
@@ -118,7 +119,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['deletePinterestBoard'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Board ID',
@@ -127,6 +128,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['deletePinterestBoard'] } },
 		default: '',
+		description: 'ID of the board, from List Pinterest Boards',
 	},
 	{
 		displayName: 'Account ID',
@@ -135,7 +137,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['getAccountSyncStatus'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -144,7 +146,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['getCreatorInfo'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -153,7 +155,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['getPinterestAccountSummary'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -162,7 +164,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['listPinterestBoards'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -171,7 +173,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['listPinterestPins'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -198,7 +200,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['syncAccountPosts'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -207,7 +209,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['updatePinterestBoard'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Board ID',
@@ -216,6 +218,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['account'], operation: ['updatePinterestBoard'] } },
 		default: '',
+		description: 'ID of the board, from List Pinterest Boards',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -231,9 +234,15 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
-				placeholder: 'Weeknight dinners',
+				placeholder: 'e.g. Weeknight dinners',
 			},
-			{ displayName: 'Name', name: 'name', type: 'string', default: '', placeholder: 'Recipes' },
+			{
+				displayName: 'Name',
+				name: 'name',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. Recipes',
+			},
 			{
 				displayName: 'Privacy',
 				name: 'privacy',
@@ -260,20 +269,11 @@ export const fields: INodeProperties[] = [
 				name: 'brand_id',
 				type: 'string',
 				default: '',
-				placeholder: 'b_01HZ9X3Q4R5M6N7P8V2K0W1J',
+				placeholder: 'e.g. b_01HZ9X3Q4R5M6N7P8V2K0W1J',
 				description: 'Brand to add the account to. Leave it empty to create a new brand.',
 			},
 			{
-				displayName: 'Manager Email',
-				name: 'manager_email',
-				type: 'string',
-				default: '',
-				placeholder: 'jane@agency.example',
-				description:
-					'Email address of a person to invite as a manager of the Google Business Profile once it is connected. Google only, and the Google login must be an owner of the profile. If the invitation fails, the account is still connected: read the result in manager_invite.',
-			},
-			{
-				displayName: 'Metadata',
+				displayName: 'Connection Settings',
 				name: 'metadata',
 				type: 'json',
 				default: '',
@@ -282,11 +282,20 @@ export const fields: INodeProperties[] = [
 				hint: 'Example: {"connection_type":"organization"}',
 			},
 			{
+				displayName: 'Manager Email',
+				name: 'manager_email',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. jane@agency.example',
+				description:
+					'Email address of a person to invite as a manager of the Google Business Profile once it is connected. Google only, and the Google login must be an owner of the profile. If the invitation fails, the account is still connected: read the result in manager_invite.',
+			},
+			{
 				displayName: 'Redirect URI',
 				name: 'redirect_uri',
 				type: 'string',
 				default: '',
-				placeholder: 'https://app.acme.com/oauth/done',
+				placeholder: 'e.g. https://app.acme.com/oauth/done',
 				description:
 					'HTTPS URL that the person returns to after they connect. If you registered redirect URIs in the SocialAPI dashboard, use one of them. Leave it empty to show the default success page.',
 			},
@@ -296,14 +305,14 @@ export const fields: INodeProperties[] = [
 				type: 'boolean',
 				default: true,
 				description:
-					'Whether to have the platform ask the person which account to connect, instead of continuing with the account already signed in on their browser. Applied on platforms that offer an account choice at login. The other platforms accept the field and show their usual login screen.',
+					'Whether the platform asks the person which account to connect, instead of using the one already signed in on their browser. A platform without an account choice shows its usual login screen.',
 			},
 			{
 				displayName: 'State',
 				name: 'state',
 				type: 'string',
 				default: '',
-				placeholder: 'session_abc123',
+				placeholder: 'e.g. session_abc123',
 				description: 'Text that comes back unchanged with the redirect, up to 512 characters',
 			},
 		],
@@ -322,7 +331,7 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				default: '',
 				description:
-					'Page or board that the posts_* values describe. Get the ID from Account &gt; List Pages. Defaults to the default page of the account.',
+					'Page or board to get the posting limits of. Get the ID from Account &gt; List Pages. Defaults to the default page of the account.',
 			},
 		],
 	},

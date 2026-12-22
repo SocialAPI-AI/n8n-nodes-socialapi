@@ -20,6 +20,9 @@
   "PATCH /accounts/{account_id}/pages/{page_id}": "Page settings, account admin.",
   "POST /media/upload": "Media > Upload uses the presigned flow, which has no 50 MB cap.",
 
+  "GET /accounts/{account_id}/analytics#metric": "Same filter as metrics, which takes several names at once.",
+  "GET /brands/{brand_id}/analytics#metric": "Same filter as metrics, which takes several names at once.",
+  "GET /posts/{post_id}/analytics#metric": "Same filter as metrics, which takes several names at once.",
   "POST /accounts/connect#onboarding": "WhatsApp-only onboarding mode, set up once per account.",
   "POST /accounts/connect#permissions": "Permission selection, account admin.",
   "GET /inbox/comments#sort_by": "Only one value (date).",

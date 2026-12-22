@@ -5,7 +5,7 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'List Accounts with Reviews',
 		value: 'listReviewAccounts',
-		action: 'List Accounts with reviews',
+		action: 'List accounts with reviews',
 		description:
 			'List the accounts that can have reviews, each with its average rating and number of reviews',
 	},
@@ -25,7 +25,7 @@ export const fields: INodeProperties[] = [
 				name: 'platform',
 				type: 'string',
 				default: '',
-				placeholder: 'google',
+				placeholder: 'e.g. google',
 				description: 'Only accounts of this platform: google or app_store_connect',
 			},
 		],

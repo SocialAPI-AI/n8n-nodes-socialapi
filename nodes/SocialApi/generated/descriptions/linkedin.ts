@@ -7,7 +7,7 @@ export const operations: INodePropertyOptions[] = [
 		value: 'getLinkedinInsights',
 		action: 'Get LinkedIn insights',
 		description:
-			'Returns the follower count plus per-post performance for a connected LinkedIn account',
+			'Get the follower count of a LinkedIn account and the performance of its recent posts',
 	},
 ];
 
@@ -19,6 +19,6 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['linkedin'], operation: ['getLinkedinInsights'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 ];

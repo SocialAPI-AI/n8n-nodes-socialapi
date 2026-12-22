@@ -11,7 +11,7 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'Get Page Insights Summary',
 		value: 'getFacebookPageSummary',
-		action: 'Get Facebook Page insights summary',
+		action: 'Get a Facebook Page insights summary',
 		description:
 			'Get the totals of a Page for the last 30 days: followers, views, reach, post engagements and net new followers',
 	},
@@ -25,8 +25,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['facebook'], operation: ['getFacebookDailyInsights'] } },
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -40,7 +40,7 @@ export const fields: INodeProperties[] = [
 				displayName: 'Days',
 				name: 'days',
 				type: 'number',
-				default: 0,
+				default: 365,
 				description: 'Number of past days to return, 1 to 365. Defaults to 365.',
 			},
 			{
@@ -60,8 +60,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['facebook'], operation: ['getFacebookPageSummary'] } },
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',

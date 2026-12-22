@@ -21,26 +21,34 @@ ${operations.map((name) => `| ${name} | Does it |`).join('\n')}
 `;
 
 // A small repository with the files that the update touches. Each test changes a copy of it.
+// Its last commit added the operation Pin after the last version tag, v1.2.10.
 const start = join(root, 'start');
 mkdirSync(join(start, 'nodes/SocialApi/generated'), { recursive: true });
-for (const [file, text] of Object.entries({
-	'package.json': '{ "name": "small", "version": "1.2.2" }\n',
-	'package-lock.json': '{ "name": "small", "version": "1.2.2", "lockfileVersion": 3 }\n',
-	'openapi.json': '{}\n',
-	'README.md': readme(['Create']),
-	'nodes/SocialApi/generated/post.ts': 'export {};\n',
-})) {
-	writeFileSync(join(start, file), text);
-}
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' });
+const commit = (files, tag) => {
+	for (const [file, text] of Object.entries(files)) writeFileSync(join(start, file), text);
+	git(start, 'add', '-A');
+	git(
+		start,
+		...['-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false'],
+		...['commit', '--quiet', '-m', 'change'],
+	);
+	if (tag) git(start, 'tag', tag);
+};
 git(start, 'init', '--quiet');
 git(start, 'config', 'core.autocrlf', 'false');
-git(start, 'add', '-A');
-git(
-	start,
-	...['-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false'],
-	...['commit', '--quiet', '-m', 'start'],
+commit(
+	{
+		'package.json': '{ "name": "small", "version": "1.2.11" }\n',
+		'package-lock.json': '{ "name": "small", "version": "1.2.11", "lockfileVersion": 3 }\n',
+		'openapi.json': '{}\n',
+		'README.md': readme([]),
+		'nodes/SocialApi/generated/post.ts': 'export {};\n',
+	},
+	'v1.2.9',
 );
+commit({ 'README.md': readme(['Create']) }, 'v1.2.10');
+commit({ 'README.md': readme(['Create', 'Pin']) });
 
 let copies = 0;
 /** Runs the script with DRY_RUN=1 on a copy where `changes` are written, and checks that it changed nothing. */
@@ -71,10 +79,20 @@ async function dryRun(env, changes = {}) {
 }
 
 describe('update.sh', { concurrency: 4 }, () => {
-	test('says that nothing changed and prints no command', async () => {
-		const result = await dryRun({ VERSION: '1.3.0', PUBLISH: 'true' });
+	for (const PUBLISH of ['true', 'false']) {
+		test(`does nothing without a change and a version, with PUBLISH ${PUBLISH}`, async () => {
+			const result = await dryRun({ PUBLISH });
+			assert.equal(result.status, 0, result.stderr);
+			assert.match(result.stdout, /nothing changed/i);
+			assert.match(result.stdout, /nothing to release/i);
+			assert.deepEqual(result.commands, []);
+		});
+	}
+
+	test('says that a version is ready when publishing is off', async () => {
+		const result = await dryRun({ VERSION: '1.3.0', PUBLISH: 'false' });
 		assert.equal(result.status, 0, result.stderr);
-		assert.match(result.stdout, /nothing changed/i);
+		assert.match(result.stdout, /1\.3\.0 is ready.*PUBLISH/);
 		assert.deepEqual(result.commands, []);
 	});
 
@@ -94,23 +112,40 @@ describe('update.sh', { concurrency: 4 }, () => {
 		});
 	}
 
-	test('releases when publishing is on', async () => {
+	const release = (version) => [
+		`git tag v${version}`,
+		`git push --atomic origin HEAD:refs/heads/master refs/tags/v${version}`,
+		`gh release create v${version} --verify-tag --title v${version} --notes Added operations:`,
+		`gh workflow run release.yml --ref v${version}`,
+	];
+	const releaseCommit = [
+		'npm version 1.3.0 --no-git-tag-version --allow-same-version --ignore-scripts',
+		'git add -A -- openapi.json nodes/SocialApi/generated README.md package.json package-lock.json',
+		'git commit --quiet -m chore: release v1.3.0',
+	];
+
+	test('releases with the generated files that changed', async () => {
 		const result = await dryRun(
 			{ VERSION: '1.3.0', PUBLISH: 'true' },
-			{ 'README.md': readme(['Create', 'Pin']) },
+			{ 'README.md': readme(['Create', 'Pin', 'Share']) },
 		);
 		assert.equal(result.status, 0, result.stderr);
-		assert.deepEqual(result.commands, [
-			'npm version 1.3.0 --no-git-tag-version --allow-same-version --ignore-scripts',
-			'git add -A -- openapi.json nodes/SocialApi/generated README.md package.json package-lock.json',
-			'git commit --quiet -m chore: release v1.3.0',
-			'git tag v1.3.0',
-			'git push --atomic origin HEAD:refs/heads/master refs/tags/v1.3.0',
-			'gh release create v1.3.0 --verify-tag --title v1.3.0 --notes Added operations:',
-			'gh workflow run release.yml --ref v1.3.0',
-		]);
+		assert.deepEqual(result.commands, [...releaseCommit, ...release('1.3.0')]);
+		assert.match(result.stdout, /^- Post: Share$/m);
+	});
+
+	test('releases what master already holds, with the operations since the last version tag', async () => {
+		const result = await dryRun({ VERSION: '1.3.0', PUBLISH: 'true' });
+		assert.equal(result.status, 0, result.stderr);
+		assert.deepEqual(result.commands, [...releaseCommit, ...release('1.3.0')]);
 		assert.match(result.stdout, /^- Post: Pin$/m);
 		assert.doesNotMatch(result.stdout, /Post: Create/);
+	});
+
+	test('only tags when package.json already holds the version', async () => {
+		const result = await dryRun({ VERSION: '1.2.11', PUBLISH: 'true' });
+		assert.equal(result.status, 0, result.stderr);
+		assert.deepEqual(result.commands, release('1.2.11'));
 	});
 
 	for (const version of ['v1.3.0', '1.3', '1.3.0-beta.1', '1.3.0; echo hi', '1.3.0\n1.4.0']) {

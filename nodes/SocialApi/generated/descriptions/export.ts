@@ -3,31 +3,31 @@ import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 
 export const operations: INodePropertyOptions[] = [
 	{
-		name: 'Create Analytics Export',
+		name: 'Create',
 		value: 'createExport',
-		action: 'Create analytics export',
+		action: 'Create an analytics export',
 		description:
-			'Start an export of the analytics of an account. It runs in the background: check it with Get Export.',
+			'Start an export of the analytics of an account. It runs in the background: check it with Get.',
 	},
 	{
-		name: 'Get Export',
+		name: 'Get',
 		value: 'getExport',
-		action: 'Get the status and result of an export',
+		action: 'Get an analytics export',
 		description:
 			'Get the progress of an export and, once it is completed, the links to the Excel file and the report',
 	},
 	{
-		name: 'Get Export Videos',
-		value: 'listExportVideos',
-		action: 'Get export videos',
-		description:
-			'Returns the video data for a completed export, including metrics and optional AI-enriched fields (transcript, vision summary)',
+		name: 'Get Many',
+		value: 'listExports',
+		action: 'Get many analytics exports',
+		description: 'List your 50 most recent exports',
 	},
 	{
-		name: 'List Analytics Exports',
-		value: 'listExports',
-		action: 'List analytics exports',
-		description: 'List your 50 most recent exports',
+		name: 'Get Videos',
+		value: 'listExportVideos',
+		action: 'Get the videos of an analytics export',
+		description:
+			'Get the videos of a completed export with their metrics and, if the export includes them, transcripts and AI summaries',
 	},
 ];
 
@@ -39,7 +39,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['export'], operation: ['createExport'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -50,7 +50,7 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['export'], operation: ['createExport'] } },
 		options: [
 			{
-				displayName: 'Include Transcript',
+				displayName: 'Include Transcripts',
 				name: 'include_transcript',
 				type: 'boolean',
 				default: true,
@@ -58,7 +58,7 @@ export const fields: INodeProperties[] = [
 					'Whether to add the transcript of each video. Some TikTok accounts do not support it.',
 			},
 			{
-				displayName: 'Include Vision',
+				displayName: 'Include Video Summaries',
 				name: 'include_vision',
 				type: 'boolean',
 				default: false,
@@ -74,6 +74,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['export'], operation: ['getExport'] } },
 		default: '',
+		description: 'ID of the export, from Get Many',
 	},
 	{
 		displayName: 'Export ID',
@@ -82,6 +83,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['export'], operation: ['listExportVideos'] } },
 		default: '',
+		description: 'ID of the export, from Get Many',
 	},
 	{
 		displayName: 'Additional Fields',

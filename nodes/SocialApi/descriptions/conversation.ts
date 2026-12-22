@@ -62,18 +62,18 @@ export const conversationFields: INodeProperties[] = [
 				name: 'Mark Seen',
 				value: 'mark_seen',
 				description:
-					'Show the person their messages were seen. Unlike Mark Read, the person sees this.',
+					'Show the person their messages were seen. Unlike Mark Read, the person sees this. Not supported on Telegram.',
 			},
 			{
 				name: 'Typing Off',
 				value: 'typing_off',
-				description: 'Hide the typing indicator. Not available on WhatsApp.',
+				description: 'Hide the typing indicator. Does nothing on WhatsApp and Telegram.',
 			},
 			{
 				name: 'Typing On',
 				value: 'typing_on',
 				description:
-					'Show a typing indicator. It clears after about 20 seconds (25 on WhatsApp) or when you send a message.',
+					'Show a typing indicator. It clears after about 20 seconds (25 on WhatsApp) or when you send a message. On Telegram, it clears after about 5 seconds. Not supported on Bluesky.',
 			},
 		],
 		displayOptions: showFor(['senderAction']),

@@ -25,7 +25,7 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'Get Business Profile',
 		value: 'getWhatsappBusinessProfile',
-		action: 'Get a WhatsApp Business Profile',
+		action: 'Get a WhatsApp business profile',
 		description: 'Get the public business profile that customers see in the chat',
 	},
 	{
@@ -38,7 +38,7 @@ export const operations: INodePropertyOptions[] = [
 		name: 'Get Template',
 		value: 'getWhatsappTemplate',
 		action: 'Get a message template',
-		description: 'Get one message template',
+		description: 'Get one message template by its WhatsApp ID',
 	},
 	{
 		name: 'Register Phone Number',
@@ -57,13 +57,13 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'Update Business Profile',
 		value: 'updateWhatsappBusinessProfile',
-		action: 'Update a WhatsApp Business Profile',
+		action: 'Update a WhatsApp business profile',
 		description: 'Change the public business profile. Fields that you leave out stay as they are.',
 	},
 	{
 		name: 'Update Template',
 		value: 'updateWhatsappTemplate',
-		action: 'Edit a message template',
+		action: 'Update a message template',
 		description:
 			'Replace the components of a template. It must be approved, rejected or paused, and Meta reviews it again.',
 	},
@@ -89,8 +89,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['createWhatsappTemplate'] } },
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID (sapi_acc_...)',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Category',
@@ -123,7 +123,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['createWhatsappTemplate'] } },
 		default: '',
-		placeholder: 'en_US',
+		placeholder: 'e.g. en_US',
 		description: 'Language code of the template',
 	},
 	{
@@ -133,7 +133,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['createWhatsappTemplate'] } },
 		default: '',
-		placeholder: 'order_confirmation',
+		placeholder: 'e.g. order_confirmation',
 		description: 'Name of the template, in lowercase letters, digits and underscores',
 	},
 	{
@@ -143,8 +143,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['deleteWhatsappTemplate'] } },
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID (sapi_acc_...)',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Name',
@@ -153,7 +153,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['deleteWhatsappTemplate'] } },
 		default: '',
-		placeholder: 'order_confirmation',
+		placeholder: 'e.g. order_confirmation',
 		description: 'Name of the template',
 	},
 	{
@@ -165,8 +165,8 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['whatsapp'], operation: ['deregisterWhatsappPhoneNumber'] },
 		},
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID (sapi_acc_...)',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Phone Number ID',
@@ -175,7 +175,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['getWhatsappBusinessProfile'] } },
 		default: '',
-		placeholder: '106540352242922',
+		placeholder: 'e.g. 106540352242922',
 		description: 'WhatsApp ID of the phone number, not the number itself',
 	},
 	{
@@ -187,8 +187,8 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['whatsapp'], operation: ['getWhatsappPhoneNumberStatus'] },
 		},
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID (sapi_acc_...)',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Template ID',
@@ -197,7 +197,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['getWhatsappTemplate'] } },
 		default: '',
-		placeholder: '1234567890123456',
+		placeholder: 'e.g. 1234567890123456',
 		description: 'WhatsApp ID of the template, from List Templates',
 	},
 	{
@@ -209,8 +209,8 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['whatsapp'], operation: ['registerWhatsappPhoneNumber'] },
 		},
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID (sapi_acc_...)',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'PIN',
@@ -234,8 +234,8 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['whatsapp'], operation: ['requestWhatsappVerificationCode'] },
 		},
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID (sapi_acc_...)',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Language',
@@ -246,7 +246,7 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['whatsapp'], operation: ['requestWhatsappVerificationCode'] },
 		},
 		default: '',
-		placeholder: 'en_US',
+		placeholder: 'e.g. en_US',
 		description: 'Language code of the message',
 	},
 	{
@@ -273,7 +273,7 @@ export const fields: INodeProperties[] = [
 			show: { resource: ['whatsapp'], operation: ['updateWhatsappBusinessProfile'] },
 		},
 		default: '',
-		placeholder: '106540352242922',
+		placeholder: 'e.g. 106540352242922',
 		description: 'WhatsApp ID of the phone number, not the number itself',
 	},
 	{
@@ -291,7 +291,7 @@ export const fields: INodeProperties[] = [
 				name: 'about',
 				type: 'string',
 				default: '',
-				placeholder: 'Reach us 9-5 weekdays.',
+				placeholder: 'e.g. Reach us 9-5 weekdays.',
 				description: 'Short line of the profile, up to 139 characters',
 			},
 			{
@@ -299,7 +299,7 @@ export const fields: INodeProperties[] = [
 				name: 'address',
 				type: 'string',
 				default: '',
-				placeholder: '1 Hacker Way, Menlo Park, CA',
+				placeholder: 'e.g. 1 Hacker Way, Menlo Park, CA',
 				description: 'Business address, up to 256 characters',
 			},
 			{
@@ -308,7 +308,7 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
-				placeholder: 'Acme Corp customer support.',
+				placeholder: 'e.g. Acme Corp customer support.',
 				description: 'Description of the business',
 			},
 			{
@@ -316,7 +316,7 @@ export const fields: INodeProperties[] = [
 				name: 'email',
 				type: 'string',
 				default: '',
-				placeholder: 'support@acme.com',
+				placeholder: 'e.g. support@acme.com',
 				description: 'Email address for customers',
 			},
 			{
@@ -343,7 +343,7 @@ export const fields: INodeProperties[] = [
 					{ name: 'Retail', value: 'RETAIL' },
 					{ name: 'Travel', value: 'TRAVEL' },
 				],
-				default: 'RETAIL',
+				default: 'OTHER',
 				description: 'Kind of business',
 			},
 			{
@@ -351,7 +351,7 @@ export const fields: INodeProperties[] = [
 				name: 'profile_picture_handle',
 				type: 'string',
 				default: '',
-				placeholder: '4::aW1hZ2UvanBlZw==',
+				placeholder: 'e.g. 4::aW1hZ2UvanBlZw==',
 				description: 'Handle of the new picture, from the Resumable Upload API of Meta',
 			},
 			{
@@ -371,7 +371,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['updateWhatsappTemplate'] } },
 		default: '',
-		placeholder: '1234567890123456',
+		placeholder: 'e.g. 1234567890123456',
 		description: 'WhatsApp ID of the template, from List Templates',
 	},
 	{
@@ -415,7 +415,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['validateWhatsappTemplate'] } },
 		default: '',
-		placeholder: 'en_US',
+		placeholder: 'e.g. en_US',
 		description: 'Language code of the template',
 	},
 	{
@@ -425,7 +425,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['validateWhatsappTemplate'] } },
 		default: '',
-		placeholder: 'order_confirmation',
+		placeholder: 'e.g. order_confirmation',
 		description: 'Name of the template, in lowercase letters, digits and underscores',
 	},
 	{
@@ -435,8 +435,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['verifyWhatsappPhoneNumber'] } },
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID (sapi_acc_...)',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Code',
@@ -445,7 +445,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['whatsapp'], operation: ['verifyWhatsappPhoneNumber'] } },
 		default: '',
-		placeholder: '123456',
+		placeholder: 'e.g. 123456',
 		description: 'The 6-digit code from the SMS or voice call',
 	},
 ];

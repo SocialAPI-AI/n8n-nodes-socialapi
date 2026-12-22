@@ -3,41 +3,42 @@ import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 
 export const operations: INodePropertyOptions[] = [
 	{
-		name: 'Create an Automation',
+		name: 'Create',
 		value: 'createAutomation',
-		action: 'Create an Automation',
+		action: 'Create an automation',
 		description:
-			'Create an Automation that answers matching comments or DMs on an Instagram or Facebook account, without a workflow. Each action costs the same credits as when you call it from a workflow.',
+			'Create an Automation that answers matching comments or direct messages on an Instagram or Facebook account, without a workflow. Each action costs the same credits as when you call it from a workflow.',
 	},
 	{
-		name: 'Delete an Automation',
+		name: 'Delete',
 		value: 'deleteAutomation',
-		action: 'Delete an Automation',
-		description: 'Deletes an Automation and its run history',
-	},
-	{
-		name: 'Get an Automation',
-		value: 'getAutomation',
-		action: 'Get an Automation',
-		description: 'Returns one Automation with its fired, sent and failed counts',
-	},
-	{
-		name: 'List Automation Runs',
-		value: 'listAutomationFirings',
-		action: 'List the runs of an Automation',
+		action: 'Delete an automation',
 		description:
-			"Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action",
+			'Delete an Automation and its run history. Buttons that it already sent stop working.',
 	},
 	{
-		name: 'List Automations',
+		name: 'Get',
+		value: 'getAutomation',
+		action: 'Get an automation',
+		description: 'Get one Automation with its number of runs, sent actions and failed actions',
+	},
+	{
+		name: 'Get Many',
 		value: 'listAutomations',
-		action: 'List Automations',
-		description: 'Lists your Automations, newest first',
+		action: 'Get many automations',
+		description: 'List your Automations, newest first',
 	},
 	{
-		name: 'Update an Automation',
+		name: 'List Runs',
+		value: 'listAutomationFirings',
+		action: 'List the runs of an automation',
+		description:
+			'List the runs of an Automation in the last 30 days, newest first, with the result of each action',
+	},
+	{
+		name: 'Update',
 		value: 'updateAutomation',
-		action: 'Update an Automation',
+		action: 'Update an automation',
 		description:
 			'Change, pause or resume an Automation. Fields that you leave out stay as they are.',
 	},
@@ -51,7 +52,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['automation'], operation: ['createAutomation'] } },
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
 		description: 'The connected Instagram or Facebook account',
 	},
 	{
@@ -61,8 +62,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['automation'], operation: ['createAutomation'] } },
 		default: '',
-		placeholder: 'Send the link',
-		description: '1 to 100 characters',
+		placeholder: 'e.g. Send the link',
+		description: 'Name of the Automation, 1 to 100 characters',
 	},
 	{
 		displayName: 'Trigger',
@@ -72,7 +73,7 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['automation'], operation: ['createAutomation'] } },
 		options: [
 			{ name: 'Comment', value: 'comment' },
-			{ name: 'DM', value: 'dm' },
+			{ name: 'Direct Message', value: 'dm' },
 		],
 		default: 'comment',
 		description: 'What starts the Automation: a comment on a post or a direct message',
@@ -91,8 +92,8 @@ export const fields: INodeProperties[] = [
 				type: 'json',
 				default: '',
 				description:
-					'Ask the person to follow the account, and send the link once they do. Instagram with the comment trigger only. Use this or Steps, not both.',
-				hint: 'Example: {"button_title":"Get the link","keywords":["link"],"link_texts":["Here you go: https://example.com"],"not_following_texts":["Follow us first and tap again"],"opening_texts":["Tap below to get the link"],"retry_button_title":"I followed"}',
+					"Ask the person to follow the account, and send the link once they do. It takes keywords, opening_texts, button_title, not_following_texts, retry_button_title and link_texts, all required. Instagram with the comment trigger only. Use this or 'Steps', not both.",
+				hint: 'Example: {"keywords":["link"],"button_title":"Get the link","link_texts":["https://example.com"]}',
 			},
 			{
 				displayName: 'Once per Person',
@@ -129,7 +130,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['automation'], operation: ['deleteAutomation'] } },
 		default: '',
-		placeholder: 'aut_01J9Z8Y7X6W5V4T3S2R1Q0P9N8',
+		placeholder: 'e.g. aut_01J9Z8Y7X6W5V4T3S2R1Q0P9N8',
+		description: 'ID of the Automation, from Get Many',
 	},
 	{
 		displayName: 'Automation ID',
@@ -138,7 +140,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['automation'], operation: ['getAutomation'] } },
 		default: '',
-		placeholder: 'aut_01J9Z8Y7X6W5V4T3S2R1Q0P9N8',
+		placeholder: 'e.g. aut_01J9Z8Y7X6W5V4T3S2R1Q0P9N8',
+		description: 'ID of the Automation, from Get Many',
 	},
 	{
 		displayName: 'Automation ID',
@@ -147,7 +150,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['automation'], operation: ['listAutomationFirings'] } },
 		default: '',
-		placeholder: 'aut_01J9Z8Y7X6W5V4T3S2R1Q0P9N8',
+		placeholder: 'e.g. aut_01J9Z8Y7X6W5V4T3S2R1Q0P9N8',
+		description: 'ID of the Automation, from Get Many',
 	},
 	{
 		displayName: 'Return All',
@@ -181,8 +185,8 @@ export const fields: INodeProperties[] = [
 				name: 'account_id',
 				type: 'string',
 				default: '',
-				placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-				description: 'Connected account ID',
+				placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+				description: 'ID of the connected account, from Account &gt; Get Many',
 			},
 		],
 	},
@@ -193,7 +197,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['automation'], operation: ['updateAutomation'] } },
 		default: '',
-		placeholder: 'aut_01J9Z8Y7X6W5V4T3S2R1Q0P9N8',
+		placeholder: 'e.g. aut_01J9Z8Y7X6W5V4T3S2R1Q0P9N8',
+		description: 'ID of the Automation, from Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -208,7 +213,7 @@ export const fields: INodeProperties[] = [
 				name: 'name',
 				type: 'string',
 				default: '',
-				description: '1 to 100 characters',
+				description: 'New name, 1 to 100 characters',
 			},
 			{
 				displayName: 'Once per Person',

@@ -128,7 +128,7 @@ async function executeGenerated(
 	const payload = request.form ? await toForm(ctx, request.fields, body, i) : body;
 	const res = await apiRequest.call(ctx, method, path, hasBody ? payload : undefined, query);
 	// Many deletes and updates answer without a body.
-	if (!res) return wrap({ success: true });
+	if (!res) return wrap(method === 'DELETE' ? { deleted: true } : { success: true });
 	return wrap(rows ? readPage(res, rows).data : (res.data ?? res));
 }
 

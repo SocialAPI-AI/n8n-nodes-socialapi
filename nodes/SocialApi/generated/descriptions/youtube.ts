@@ -5,7 +5,7 @@ export const operations: INodePropertyOptions[] = [
 	{
 		name: 'Get Channel Summary',
 		value: 'getYoutubeChannelSummary',
-		action: 'Get YouTube channel summary',
+		action: 'Get a YouTube channel summary',
 		description: 'Get the title of a YouTube channel with its subscribers, videos and views',
 	},
 	{
@@ -44,7 +44,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['youtube'], operation: ['getYoutubeChannelSummary'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Comment ID',
@@ -106,7 +106,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['youtube'], operation: ['syncYoutubeVideos'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Comment ID',
@@ -152,7 +152,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['youtube'], operation: ['updateYoutubeVideo'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Video ID',
@@ -184,14 +184,14 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				typeOptions: { multipleValues: true },
 				default: [],
-				description: 'Studio tags of the video',
+				description: 'Tags of the video, as in YouTube Studio',
 			},
 			{
 				displayName: 'Thumbnail URL',
 				name: 'cover_url',
 				type: 'string',
 				default: '',
-				placeholder: 'https://example.com/cover.jpg',
+				placeholder: 'e.g. https://example.com/cover.jpg',
 				description:
 					'Public URL of a JPG or PNG image, up to 50 MB. The channel must be verified to use custom thumbnails. If YouTube refuses the image, nothing else is changed.',
 			},

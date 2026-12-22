@@ -3,26 +3,27 @@ import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 
 export const operations: INodePropertyOptions[] = [
 	{
-		name: 'Create a Saved Reply',
+		name: 'Create Saved Reply',
 		value: 'createSavedReply',
 		action: 'Create a saved reply',
 		description: 'Save a reply under a title, so that you can use it again',
 	},
 	{
-		name: 'Delete a Saved Reply',
+		name: 'Delete Saved Reply',
 		value: 'deleteSavedReply',
 		action: 'Delete a saved reply',
-		description: 'Deletes a saved reply',
+		description:
+			'Delete a saved reply. Messages that you already sent with its text stay as they are.',
 	},
 	{
 		name: 'Download Inbox Media',
 		value: 'getInboxMedia',
-		action: 'Download inbox media',
+		action: 'Download an inbox attachment',
 		description:
 			'Download an attachment that you received on WhatsApp or Telegram, or one that you sent with a media ID',
 	},
 	{
-		name: 'Get Sync Status',
+		name: 'Get Inbox Sync Status',
 		value: 'getInboxSyncStatus',
 		action: 'Get the sync status of an inbox',
 		description: 'Check whether an inbox sync is running, and when the last one finished',
@@ -31,36 +32,36 @@ export const operations: INodePropertyOptions[] = [
 		name: 'List Saved Replies',
 		value: 'listSavedReplies',
 		action: 'List saved replies',
-		description: 'Lists your saved replies, sorted by title',
+		description: 'List your saved replies, sorted by title',
 	},
 	{
-		name: 'React to a Message',
+		name: 'React to Message',
 		value: 'addMessageReaction',
 		action: 'React to a message',
 		description: 'Add an emoji reaction to a message, or replace the one you added',
 	},
 	{
-		name: 'Remove a Reaction From a Message',
+		name: 'Remove Reaction',
 		value: 'removeMessageReaction',
 		action: 'Remove a reaction from a message',
-		description: "Removes the account's emoji reaction from a message",
+		description: 'Remove the emoji reaction of an account from a message',
 	},
 	{
 		name: 'Sync Inbox',
 		value: 'startInboxSync',
 		action: 'Sync the inbox of an account',
 		description:
-			'Refresh the inbox of an account from the platform. It runs in the background: check it with Get Sync Status.',
+			'Refresh the inbox of an account from the platform. It runs in the background: check it with Get Inbox Sync Status.',
 	},
 	{
-		name: 'Unsend a Message',
+		name: 'Unsend Message',
 		value: 'unsendMessage',
 		action: 'Unsend a message',
 		description:
-			'Delete a message you sent, for you and for the other person. Works when capabilities.unsend of the conversation is true.',
+			'Delete a message you sent, for you and for the other person. Not every platform allows it, and some only for a limited time.',
 	},
 	{
-		name: 'Update a Saved Reply',
+		name: 'Update Saved Reply',
 		value: 'updateSavedReply',
 		action: 'Update a saved reply',
 		description: 'Change the title or the text of a saved reply',
@@ -75,7 +76,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['addMessageReaction'] } },
 		default: '',
-		placeholder: '7f1c4e2b-2841-41a8-85d7-27b0f37ac067',
+		placeholder: 'e.g. 7f1c4e2b-2841-41a8-85d7-27b0f37ac067',
+		description: 'ID of the conversation, from Get Many',
 	},
 	{
 		displayName: 'Message ID',
@@ -84,8 +86,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['addMessageReaction'] } },
 		default: '',
-		placeholder: 'm_AbCdEfGhIjKl',
-		description: 'Message to react to: its platform_id from List Messages',
+		placeholder: 'e.g. m_AbCdEfGhIjKl',
+		description: 'The platform_id of the message to react to, from List Messages',
 	},
 	{
 		displayName: 'Account ID',
@@ -103,9 +105,9 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['addMessageReaction'] } },
 		default: '',
-		placeholder: '🎉',
+		placeholder: 'e.g. 🎉',
 		description:
-			'The emoji itself. Some conversations accept only the ones in capabilities.reaction_emojis.',
+			'The emoji character itself. Some conversations accept only certain emojis: the Get operation lists them in capabilities.reaction_emojis.',
 	},
 	{
 		displayName: 'Text',
@@ -115,7 +117,7 @@ export const fields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['conversation'], operation: ['createSavedReply'] } },
 		typeOptions: { rows: 3 },
 		default: '',
-		placeholder: 'We are open Monday to Friday, 9:00 to 18:00.',
+		placeholder: 'e.g. We are open Monday to Friday, 9:00 to 18:00.',
 		description: 'The reply itself, up to 4096 characters. Line breaks are kept.',
 	},
 	{
@@ -125,7 +127,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['createSavedReply'] } },
 		default: '',
-		placeholder: 'Opening hours',
+		placeholder: 'e.g. Opening hours',
 		description: 'Name to show in the list, up to 100 characters',
 	},
 	{
@@ -135,7 +137,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['deleteSavedReply'] } },
 		default: '',
-		placeholder: '3f0c9a52-6d1e-4f7b-9a53-0c2f1f6f7e11',
+		placeholder: 'e.g. 3f0c9a52-6d1e-4f7b-9a53-0c2f1f6f7e11',
+		description: 'ID of the saved reply, from List Saved Replies',
 	},
 	{
 		displayName: 'Media ID',
@@ -144,7 +147,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['getInboxMedia'] } },
 		default: '',
-		description: 'Inbox media ID',
+		description: 'ID of the attachment',
 	},
 	{
 		displayName: 'Put Output File in Field',
@@ -162,7 +165,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['getInboxSyncStatus'] } },
 		default: '',
-		description: 'Connected account ID',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -188,7 +191,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['removeMessageReaction'] } },
 		default: '',
-		placeholder: '7f1c4e2b-2841-41a8-85d7-27b0f37ac067',
+		placeholder: 'e.g. 7f1c4e2b-2841-41a8-85d7-27b0f37ac067',
+		description: 'ID of the conversation, from Get Many',
 	},
 	{
 		displayName: 'Message ID',
@@ -197,8 +201,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['removeMessageReaction'] } },
 		default: '',
-		placeholder: 'm_AbCdEfGhIjKl',
-		description: 'Message that has the reaction: its platform_id from List Messages',
+		placeholder: 'e.g. m_AbCdEfGhIjKl',
+		description: 'The platform_id of the message that has the reaction, from List Messages',
 	},
 	{
 		displayName: 'Account ID',
@@ -207,8 +211,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['removeMessageReaction'] } },
 		default: '',
-		placeholder: 'acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
-		description: 'Connected account ID',
+		placeholder: 'e.g. acc_01HZ9X3Q4R5M6N7P8V2K0W1J',
+		description: 'ID of the connected account, from Account &gt; Get Many',
 	},
 	{
 		displayName: 'Account ID',
@@ -217,7 +221,7 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['startInboxSync'] } },
 		default: '',
-		placeholder: 'acc_01H...',
+		placeholder: 'e.g. acc_01H...',
 		description: 'The connected account to refresh',
 	},
 	{
@@ -233,7 +237,7 @@ export const fields: INodeProperties[] = [
 				name: 'conversation_id',
 				type: 'string',
 				default: '',
-				placeholder: '6f1c...',
+				placeholder: 'e.g. 6f1c...',
 				description: 'Refresh only this conversation',
 			},
 		],
@@ -245,7 +249,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['unsendMessage'] } },
 		default: '',
-		placeholder: '7f1c4e2b-2841-41a8-85d7-27b0f37ac067',
+		placeholder: 'e.g. 7f1c4e2b-2841-41a8-85d7-27b0f37ac067',
+		description: 'ID of the conversation, from Get Many',
 	},
 	{
 		displayName: 'Message ID',
@@ -254,8 +259,9 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['unsendMessage'] } },
 		default: '',
-		placeholder: '4182',
-		description: 'Message to delete: its platform_id from List Messages',
+		placeholder: 'e.g. 4182',
+		description:
+			'The platform_id of the message to delete, from List Messages. The Get operation shows whether the conversation allows it, in capabilities.unsend.',
 	},
 	{
 		displayName: 'Saved Reply ID',
@@ -264,7 +270,8 @@ export const fields: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['conversation'], operation: ['updateSavedReply'] } },
 		default: '',
-		placeholder: '3f0c9a52-6d1e-4f7b-9a53-0c2f1f6f7e11',
+		placeholder: 'e.g. 3f0c9a52-6d1e-4f7b-9a53-0c2f1f6f7e11',
+		description: 'ID of the saved reply, from List Saved Replies',
 	},
 	{
 		displayName: 'Additional Fields',
@@ -280,7 +287,7 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
-				placeholder: 'We are open Monday to Friday, 9:00 to 18:00.',
+				placeholder: 'e.g. We are open Monday to Friday, 9:00 to 18:00.',
 				description: 'New text, 1 to 4096 characters. Line breaks are kept.',
 			},
 			{
@@ -288,7 +295,7 @@ export const fields: INodeProperties[] = [
 				name: 'title',
 				type: 'string',
 				default: '',
-				placeholder: 'Opening hours',
+				placeholder: 'e.g. Opening hours',
 				description: 'New title, 1 to 100 characters',
 			},
 		],
@@ -331,9 +338,9 @@ export const fields: INodeProperties[] = [
 				name: 'list_button',
 				type: 'string',
 				default: '',
-				placeholder: 'View options',
+				placeholder: 'e.g. View options',
 				description:
-					'Label of the button that opens the list, up to 20 characters. Required with List Sections.',
+					"Label of the button that opens the list, up to 20 characters. Required with 'List Sections'.",
 			},
 			{
 				displayName: 'List Sections',
@@ -341,7 +348,7 @@ export const fields: INodeProperties[] = [
 				type: 'json',
 				default: '',
 				description:
-					'List that opens from one button, with at most 10 rows over all sections. WhatsApp only, together with List Button.',
+					"List that opens from one button, with at most 10 rows over all sections. WhatsApp only, together with 'List Button'.",
 				hint: 'Example: [{"title":"Services","rows":[{"id":"cut","title":"Haircut","description":"30 min"}]}]',
 			},
 			{
@@ -349,7 +356,7 @@ export const fields: INodeProperties[] = [
 				name: 'quick_replies',
 				type: 'json',
 				default: '',
-				description: 'Up to 13 ready answers to show above the keyboard',
+				description: 'Up to 13 ready answers to show above the keyboard. They need a text.',
 				hint: 'Example: [{"payload":"TRACK_ORDER","title":"Track my order"}]',
 			},
 			{
@@ -357,21 +364,21 @@ export const fields: INodeProperties[] = [
 				name: 'reply_to_message_id',
 				type: 'string',
 				default: '',
-				placeholder: 'm_1234567890',
+				placeholder: 'e.g. m_1234567890',
 				description:
-					'Message to reply to: its platform_id from List Messages. Works when capabilities.reply_to of the conversation is true.',
+					'The platform_id of the message to reply to, from List Messages. Not every conversation accepts it: the Get operation shows this in capabilities.reply_to.',
 			},
 			{
 				displayName: 'Text Format',
 				name: 'text_format',
 				type: 'options',
 				options: [
-					{ name: 'Plain', value: 'plain' },
-					{ name: 'Markers', value: 'markers' },
+					{ name: 'Plain Text', value: 'plain' },
+					{ name: 'Formatted Text', value: 'markers' },
 				],
 				default: 'plain',
 				description:
-					'Plain sends the text exactly as written. Markers shows *bold*, _italic_ and ~strike~ as formatted text, when capabilities.text_formats of the conversation lists it.',
+					"'Plain Text' sends the text exactly as written. 'Formatted Text' shows text between asterisks, underscores or tildes as bold, italic or struck through. The Get operation lists what a conversation accepts, in capabilities.text_formats.",
 			},
 		],
 	},

@@ -8,6 +8,8 @@ import type {
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { allFields } from './descriptions';
+import { InvalidIdError } from './transport';
+import { runOperation } from './actions/generated';
 import * as account from './actions/account';
 import * as post from './actions/post';
 import * as comment from './actions/comment';
@@ -62,7 +64,7 @@ export class SocialApi implements INodeType {
 
 		for (let i = 0; i < items.length; i++) {
 			try {
-				const rows = await handler.call(this, operation, i);
+				const rows = await runOperation.call(this, handler, resource, operation, i);
 				returnData.push(...rows);
 			} catch (error) {
 				if (this.continueOnFail()) {
@@ -72,9 +74,10 @@ export class SocialApi implements INodeType {
 				// Both constructors return an existing instance of their own class
 				// unchanged, so already-typed errors (e.g. NodeOperationError from an
 				// unknown operation, NodeApiError from the HTTP helper) keep their own
-				// context; anything else is wrapped so the failed request's status code
+				// context. An invalid id is an input error, not a failed request.
+				// Anything else is wrapped so the failed request's status code
 				// and body reach the workflow.
-				if (error instanceof NodeOperationError) {
+				if (error instanceof NodeOperationError || error instanceof InvalidIdError) {
 					throw new NodeOperationError(this.getNode(), error, { itemIndex: i });
 				}
 				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });

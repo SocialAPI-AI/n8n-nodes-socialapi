@@ -1,6 +1,6 @@
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { apiRequest, apiRequestAllItems } from '../transport';
+import { apiRequest, apiRequestAllItems, encodePathPart } from '../transport';
 
 export async function execute(
 	this: IExecuteFunctions,
@@ -26,21 +26,35 @@ export async function execute(
 	const id = this.getNodeParameter('conversationId', i) as string;
 	switch (operation) {
 		case 'get':
-			return wrap(await apiRequest.call(this, 'GET', `/inbox/conversations/${id}`));
+			return wrap(await apiRequest.call(this, 'GET', `/inbox/conversations/${encodePathPart(id)}`));
 		case 'listMessages':
-			return list(`/inbox/conversations/${id}/messages`, {});
+			return list(`/inbox/conversations/${encodePathPart(id)}/messages`, {});
 		case 'send':
 			return wrap(
-				await apiRequest.call(this, 'POST', `/inbox/conversations/${id}/messages`, {
+				await apiRequest.call(this, 'POST', `/inbox/conversations/${encodePathPart(id)}/messages`, {
 					account_id: this.getNodeParameter('account_id', i),
 					text: this.getNodeParameter('text', i),
 				}),
 			);
+		case 'senderAction':
+			return wrap(
+				await apiRequest.call(
+					this,
+					'POST',
+					`/inbox/conversations/${encodePathPart(id)}/sender-action`,
+					{
+						account_id: this.getNodeParameter('account_id', i),
+						action: this.getNodeParameter('senderAction', i),
+					},
+				),
+			);
 		case 'markRead':
-			return wrap(await apiRequest.call(this, 'POST', `/inbox/conversations/${id}/read`));
+			return wrap(
+				await apiRequest.call(this, 'POST', `/inbox/conversations/${encodePathPart(id)}/read`),
+			);
 		case 'update':
 			return wrap(
-				await apiRequest.call(this, 'PATCH', `/inbox/conversations/${id}`, {
+				await apiRequest.call(this, 'PATCH', `/inbox/conversations/${encodePathPart(id)}`, {
 					status: this.getNodeParameter('status', i),
 				}),
 			);
